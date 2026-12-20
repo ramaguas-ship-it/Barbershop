@@ -1,0 +1,60 @@
+{% extends "publico/base_sitio.html" %}
+{% load static ui l10n %}
+{% block titulo %}Llegué sin cita{% endblock %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/reserva.css' %}">{% endblock %}
+{% block sitio %}
+<main class="kiosco">
+  <div class="kiosco__cab">
+    <div class="etiqueta">Llegaste sin cita</div>
+    <h1 class="titulo">Toma tu turno <em>en segundos.</em></h1>
+  </div>
+  {% include "componentes/_mensajes.html" %}
+  <form method="post" id="form-kiosco" class="reserva" autocomplete="off" data-url-datos="{% url 'publico:sin_cita_datos' %}">
+    {% csrf_token %}
+    <input type="hidden" name="servicio" id="k-servicio"><input type="hidden" name="barbero" id="k-barbero"><input type="hidden" name="hora" id="k-hora">
+    <div class="reserva__pasos">
+      <section class="tarjeta paso">
+        <header class="paso__cab"><span class="paso__n">1</span><h2>Elige tu servicio</h2></header>
+        <div class="opciones" id="k-servicios" data-sprite="{% static 'img/iconos.svg' %}">
+          {% for s in servicios %}
+          <button type="button" class="opcion" data-id="{{ s.id }}" data-nombre="{{ s.nombre }}" data-duracion="{{ s.duracion_min }}" data-precio="{{ s.precio|unlocalize }}" aria-pressed="false">
+            <span class="opcion__img"><img src="{{ s.imagen|imagen }}" alt="" loading="lazy"></span>
+            <span class="opcion__nombre">{{ s.nombre }}</span>
+            <span class="opcion__sub">{{ s.duracion_min }} min</span>
+            <span class="opcion__texto">{{ s.descripcion }}</span>
+            <span class="opcion__precio">{{ s.precio|dinero }}</span>
+            <span class="opcion__marca">{% ico "ok" 14 %}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </section>
+      <section class="tarjeta paso">
+        <header class="paso__cab"><span class="paso__n">2</span><div><h2>Elige tu barbero</h2><p>Fotografía, especialidad y disponibilidad de hoy.</p></div></header>
+        <div class="opciones opciones--barberos" id="k-barberos"><p class="sutil">Elige un servicio para ver a los barberos.</p></div>
+        <div id="k-caja-horas" hidden>
+          <header class="paso__cab"><span class="paso__n">3</span><div><h2>Hora de hoy</h2><p>Turnos libres del barbero elegido.</p></div></header>
+          <div class="horas" id="k-horas" role="radiogroup" aria-label="Horarios libres de hoy"></div>
+        </div>
+      </section>
+    </div>
+    <aside class="ticket reserva__resumen">
+      <div class="resumen__cab"><span>TU ATENCIÓN</span></div>
+      <dl class="resumen__det">
+        <div><dt>Servicio</dt><dd id="k-r-servicio">—</dd></div>
+        <div><dt>Barbero</dt><dd id="k-r-barbero">—</dd></div>
+        <div><dt>Hora</dt><dd id="k-r-hora">—</dd></div>
+        <div><dt>Duración</dt><dd id="k-r-duracion">—</dd></div>
+      </dl>
+      <div class="perforado"></div>
+      <div class="resumen__total"><span>Total</span><strong id="k-r-total">—</strong></div>
+      <div class="paso__cab"><span class="paso__n">4</span><h2>¿Cómo te llamamos?</h2></div>
+      <div class="entrada"><input type="text" name="nombre" id="k-nombre" placeholder="Tu nombre" minlength="3" maxlength="60" required aria-label="Tu nombre"></div>
+      <div class="entrada"><input type="tel" name="telefono" id="k-telefono" placeholder="Celular (para avisarte)" inputmode="numeric" minlength="10" maxlength="10" pattern="[0-9]{10}" required aria-label="Celular"></div>
+      <div class="aviso aviso--margen" id="k-aviso" role="status" hidden>{% ico "info" 18 %}<span></span></div>
+      <button type="submit" class="boton boton--grande boton--ancho" id="k-confirmar" disabled>{% ico "ok" 18 %}Tomar mi turno</button>
+      <p class="sutil">Pagas al terminar, en caja.</p>
+    </aside>
+  </form>
+</main>
+{% endblock %}
+{% block scripts_pagina %}<script src="{% static 'js/kiosco.js' %}"></script>{% endblock %}
