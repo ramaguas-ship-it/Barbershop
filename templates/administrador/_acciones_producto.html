@@ -1,6 +1,0 @@
-{% load ui %}<div class="tabla__acciones">
-  <form method="post" action="{% url 'administrador:producto_ajustar' p.id %}" class="en-linea">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="boton-icono" name="delta" value="-1" title="Registrar salida (−1)" aria-label="Registrar salida">−</button></form>
-  <form method="post" action="{% url 'administrador:producto_ajustar' p.id %}" class="en-linea">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="boton-icono" name="delta" value="1" title="Registrar ingreso (+1)" aria-label="Registrar ingreso">{% ico "mas" 19 %}</button></form>
-  <button type="button" class="boton-icono js-detalle" title="Consultar existencias" aria-label="Consultar existencias" data-url="{% url 'administrador:producto_ingreso' p.id %}" data-detalle="{{ p.detalle_json }}">{% ico "ojo" 19 %}</button>
-  <button type="button" class="boton-icono js-abrir" title="Editar" aria-label="Editar" data-dialogo="dlg-producto" data-titulo="Editar producto" data-valores="{{ p.valores_json }}">{% ico "ajustes" 19 %}</button>
-</div>
