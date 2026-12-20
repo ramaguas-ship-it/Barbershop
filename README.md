@@ -107,3 +107,29 @@ py -3.12 pruebas/prueba_web.py                                       (ingreso, r
 - CSRF en todos los formularios; cookies de sesión HttpOnly (y Secure en producción).
 - Permisos por rol comprobados en cada vista, no solo ocultando botones.
 - Consultas parametrizadas (`%s`) por el cursor de Django. Nunca subir `.env` ni compartir sus claves.
+
+## Parte de Marcillo (módulos 2 y 9)
+
+Esta sección indica qué le corresponde a Marcillo en el proyecto y qué se hizo en cada parte.
+
+### Módulo 2. Puente base de datos ↔ app
+- Conexión a PostgreSQL (Supabase) mediante Django, con pool de conexiones. psycopg se conserva únicamente como controlador de Django.
+- Traducción de los errores de la base de datos a mensajes comprensibles para el usuario.
+- Repositorio con todas las operaciones de datos que usa la aplicación. Ningún módulo consulta la base directamente: las consultas nuevas se solicitan a Marcillo.
+- Configuración por archivo `.env` (plantilla `.env.ejemplo`) e instalador de la base de datos (`instalar_bd.py`), con `diagnostico_ingreso.py` para revisar problemas de ingreso.
+- Rendimiento: cada lectura es una sola sentencia (antes BEGIN, consulta y COMMIT), los horarios de todos los barberos se piden en una consulta y la disponibilidad se guarda 3 segundos.
+- Proyecto Django base: `manage.py`, `requirements.txt` y `barbershop/` (configuración, rutas y arranque). El servicio de recordatorios por correo arranca con `runserver` y con gunicorn.
+
+Archivos: `servicios/conexion.py`, `servicios/config.py`, `servicios/repositorio.py`, `servicios/repositorio_pg.py`, `instalar_bd.py`, `diagnostico_ingreso.py`, `manage.py`, `requirements.txt`, `.env.ejemplo`, `barbershop/`.
+
+### Módulo 9. Pruebas y documentación
+- `pruebas/prueba_integracion.py`: 36 pasos sobre la base y el repositorio.
+- `pruebas/prueba_web.py`: 201 pasos sobre la capa web (cliente, barbero y administración), con validaciones de entrada, permisos por rol y subida de imágenes.
+- Cada integrante agrega a estas pruebas los pasos de su módulo y documenta su parte. Marcillo reúne el informe final.
+- Todas las pruebas se ejecutan únicamente sobre una copia de la base de datos.
+
+Archivos: `pruebas/`, `datos/demo.py`, `README.md`.
+
+### Pendientes de esta parte
+- Despliegue en un servidor: recolección de estáticos, gunicorn, variables de entorno y HTTPS.
+- Pruebas con el equipo e informe final.
