@@ -2,7 +2,7 @@
 
 .env:  SUPABASE_URL=https://<ref-del-proyecto>.supabase.co   SUPABASE_SECRET_KEY=<clave secreta o service_role>
        SUPABASE_BUCKET=barbershop   (bucket PÚBLICO creado en Storage)
-La clave secreta solo vive en el servidor (.env); el navegador solo recibe la URL pública de cada imagen.
+La clave secreta solo vive en el servidor; las fotos personales usan barbershop-perfiles (privado).
 Prueba:  py -3.12 -m app.servicios.almacenamiento ruta\\de\\una\\imagen.png
 """
 import json
@@ -43,18 +43,50 @@ def url_publica(ruta):
     return f"{_base()}/storage/v1/object/public/{_bucket()}/{urllib.parse.quote(ruta)}"
 
 
+PREFIJO_PRIVADO = "storage-privado:"
+
+
 def subir(archivo, ruta):
-    """Sube un archivo local al bucket (misma ruta = reemplaza) y devuelve su URL pública."""
-    archivo = Path(archivo)
-    tipo = mimetypes.guess_type(archivo.name)[0] or "application/octet-stream"
-    req = urllib.request.Request(f"{_base()}/storage/v1/object/{_bucket()}/{urllib.parse.quote(ruta)}",
-                                 data=archivo.read_bytes(), method="POST",
-                                 headers=_cabeceras({"Content-Type": tipo, "x-upsert": "true"}))
+    """Conserva la interfaz de carga desde un archivo local."""
+    return subir_bytes(Path(archivo).read_bytes(), ruta)
+
+
+def subir_bytes(contenido, ruta):
+    """Las fotos personales van a un bucket privado; el catálogo es público."""
+    privado = ruta.startswith("perfiles/")
+    bucket = "barbershop-perfiles" if privado else _bucket()
+    tipo = mimetypes.guess_type(ruta)[0] or "application/octet-stream"
+    req = urllib.request.Request(
+        f"{_base()}/storage/v1/object/{bucket}/{urllib.parse.quote(ruta)}",
+        data=contenido, method="POST",
+        headers=_cabeceras({"Content-Type": tipo, "x-upsert": "false"}))
     try:
-        urllib.request.urlopen(req, timeout=30).read()
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"Storage respondió {e.code}: {e.read().decode(errors='replace')[:200]}") from e
-    return url_publica(ruta)
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            resp.read()
+    except (OSError, urllib.error.URLError) as e:
+        raise RuntimeError("No se pudo guardar la imagen en Storage.") from e
+    return PREFIJO_PRIVADO + ruta if privado else url_publica(ruta)
+
+
+def foto_privada(ruta, usuario_id):
+    """Genera un enlace temporal solo para el propietario del perfil."""
+    if not ruta or not ruta.startswith(PREFIJO_PRIVADO):
+        return ruta
+    objeto = ruta[len(PREFIJO_PRIVADO):]
+    if not activo() or not objeto.startswith(f"perfiles/u{usuario_id}_"):
+        return None
+    req = urllib.request.Request(
+        f"{_base()}/storage/v1/object/sign/barbershop-perfiles/{urllib.parse.quote(objeto)}",
+        data=json.dumps({"expiresIn": 300}).encode(), method="POST",
+        headers=_cabeceras({"Content-Type": "application/json"}))
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            enlace = json.loads(resp.read()).get("signedURL", "")
+        if enlace.startswith("/object/sign/barbershop-perfiles/"):
+            return f"{_base()}/storage/v1{enlace}"
+    except (OSError, ValueError):
+        pass
+    return None
 
 
 def listar(carpeta):
