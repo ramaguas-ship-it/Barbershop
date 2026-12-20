@@ -1,0 +1,99 @@
+{% extends "administrador/base_adm.html" %}
+{% load ui l10n %}
+{% block titulo %}Inventario{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><div class="encabezado__eyebrow">{{ eyebrow }}</div><h1>Inventario</h1><p>Existencias de productos e insumos, con alerta de reposición.</p></div>
+  <div class="encabezado__acciones">
+    <div class="chips-filtro" style="margin:0"><a class="chip{% if vista == 'tarjetas' %} chip--activo{% endif %}" href="?v=tarjetas&e={{ e }}&c={{ c }}">Tarjetas</a><a class="chip{% if vista == 'tabla' %} chip--activo{% endif %}" href="?v=tabla&e={{ e }}&c={{ c }}">Tabla</a></div>
+    <button type="button" class="boton boton--cobre js-abrir" data-dialogo="dlg-producto" data-titulo="Nuevo producto" data-valores='{"categoria":"cabello"}'>{% ico "mas" 18 %}Nuevo producto</button></div>
+</div>
+<section class="kpis">
+  {% include "componentes/_kpi.html" with titulo="Productos" valor=k_n nota=k_nota_valor icono="inventario" %}
+  {% include "componentes/_kpi.html" with titulo="Disponibles" valor=k_disp nota="con stock suficiente" icono="ok" %}
+  {% include "componentes/_kpi.html" with titulo="Pocas existencias" valor=k_bajo nota="por reponer" icono="error" %}
+  {% include "componentes/_kpi.html" with titulo="Agotados" valor=k_ago nota="sin stock" icono="cerrar" %}
+</section>
+<div class="barra">
+  <div class="chips-filtro" style="margin:0">{% for k, n, cnt in chips %}<a class="chip{% if e == k %} chip--activo{% endif %}" href="?e={{ k }}&c={{ c }}&v={{ vista }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ n }}  {{ cnt }}</a>{% endfor %}</div>
+  <form method="get" class="barra__form"><input type="hidden" name="e" value="{{ e }}"><input type="hidden" name="v" value="{{ vista }}">
+    <div class="entrada entrada--select"><select name="c" onchange="this.form.submit()" aria-label="Categoría"><option value="todas">Todas las categorías</option>{% for k, n in categorias %}<option value="{{ k }}"{% if c == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+    <div class="entrada">{% ico "buscar" 18 %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar producto" aria-label="Buscar"></div></form>
+</div>
+
+{% if vista == "tabla" %}
+<div class="tabla-caja"><div class="tabla-desplazable"><table class="tabla">
+  <thead><tr><th>Producto</th><th>Categoría</th><th>Existencias</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
+  <tbody>{% for p in productos %}<tr><td><strong>{{ p.nombre }}</strong><div class="sutil">{{ p.proveedor }}</div></td><td>{{ p.cat_nombre }}</td>
+    <td>{{ p.cantidad }} u. · mín. {{ p.minimo }}<div class="progreso stock--{{ p.estado }}"><i style="width:{{ p.pct }}%"></i></div></td><td>{{ p.precio|dinero }}</td>
+    <td><span class="insignia stock-ins--{{ p.estado }}">{% if p.estado == 'bajo' %}Pocas existencias{% elif p.estado == 'agotado' %}Agotado{% else %}Disponible{% endif %}</span></td>
+    <td>{% include "administrador/_acciones_producto.html" %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="sutil">No hay productos con este filtro.</td></tr>{% endfor %}</tbody></table></div></div>
+{% else %}
+<div class="productos">
+  {% for p in productos %}
+  <article class="tarjeta producto producto--{{ p.estado }}">
+    <div class="producto__cab"><span class="insignia stock-ins--{{ p.estado }}">{% if p.estado == 'bajo' %}Pocas existencias{% elif p.estado == 'agotado' %}Agotado{% else %}Disponible{% endif %}</span>{% ico "inventario" 40 %}</div>
+    <strong>{{ p.nombre }}</strong><span class="sutil">{{ p.cat_nombre }}</span>
+    <div class="producto__cifra"><b>{{ p.cantidad }}</b><span class="sutil">unidades</span><strong style="margin-left:auto">{{ p.precio|dinero }}</strong></div>
+    <div class="progreso stock--{{ p.estado }}"><i style="width:{{ p.pct }}%"></i></div>
+    <div style="display:flex;align-items:center;justify-content:space-between"><span class="sutil">Mínimo: {{ p.minimo }}</span>{% include "administrador/_acciones_producto.html" %}</div>
+  </article>
+  {% empty %}<div class="tarjeta vacio">{% ico "inventario" 30 %}<span>No hay productos con este filtro.</span></div>{% endfor %}
+</div>
+{% endif %}
+
+<dialog class="modal modal--form modal--ancho" id="dlg-producto" aria-labelledby="prd-t">
+  <form method="post" action="{% url 'administrador:producto_guardar' %}" autocomplete="off">{% csrf_token %}<input type="hidden" name="id">
+    <div class="modal__cab"><span class="caja-icono">{% ico "inventario" 20 %}</span><div><h2 id="prd-t" data-titulo>Nuevo producto</h2><p>El estado (disponible, pocas existencias o agotado) se calcula solo.</p></div></div>
+    <div class="form-grid">
+      <div class="campo"><label for="pr-nom">Producto</label><div class="entrada"><input id="pr-nom" name="nombre" maxlength="100" required></div></div>
+      <div class="campo"><label for="pr-des">Descripción (opcional)</label><div class="entrada"><input id="pr-des" name="descripcion" maxlength="300"></div></div>
+      <div class="campo campo--ancho"><label>Categoría</label><div class="campo__chips">{% for k, n in categorias %}<label><input type="radio" name="categoria" value="{{ k }}"><span>{{ n }}</span></label>{% endfor %}</div></div>
+      <div class="campo" data-solo-nuevo><label for="pr-can">Stock inicial</label><div class="entrada"><input id="pr-can" name="cantidad" inputmode="numeric" maxlength="5" placeholder="0"></div></div>
+      <div class="campo" data-solo-editar><span class="sutil">Las existencias cambian con ingresos y salidas.</span></div>
+      <div class="campo"><label for="pr-cos">Costo de compra</label><div class="entrada"><input id="pr-cos" name="costo" inputmode="decimal" maxlength="8" placeholder="0.00"></div></div>
+      <div class="campo"><label for="pr-min">Stock mínimo</label><div class="entrada"><input id="pr-min" name="minimo" inputmode="numeric" maxlength="5" placeholder="0"></div></div>
+      <div class="campo"><label for="pr-pre">Precio de venta</label><div class="entrada"><input id="pr-pre" name="precio" inputmode="decimal" maxlength="8" placeholder="0.00" required></div></div>
+      <div class="campo campo--ancho"><label>Proveedor</label>{% if proveedores %}<div class="campo__chips"><label><input type="radio" name="proveedor" value=""><span>Sin proveedor</span></label>{% for x in proveedores %}<label><input type="radio" name="proveedor" value="{{ x.id }}"><span>{{ x.empresa }}</span></label>{% endfor %}</div>{% else %}<span class="sutil">Aún no hay proveedores registrados.</span>{% endif %}</div>
+    </div>
+    <div class="modal__pie"><button type="button" class="boton boton--contorno" data-cerrar>Cancelar</button><button class="boton boton--oscuro">{% ico "ok" 18 %}Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog class="modal modal--form modal--ancho" id="dlg-detalle" aria-labelledby="det-t">
+  <div class="modal__cab"><span class="caja-icono">{% ico "inventario" 20 %}</span><div><h2 id="det-t">Consultar existencias</h2><p data-f="nombre"></p></div></div>
+  <div class="kpis kpis--chicos"><div class="tarjeta"><span class="sutil">Existencias</span><strong data-f="cantidad"></strong></div><div class="tarjeta"><span class="sutil">Stock mínimo</span><strong data-f="minimo"></strong></div><div class="tarjeta"><span class="sutil">Precio</span><strong data-f="precio"></strong></div><div class="tarjeta"><span class="sutil">Valor en stock</span><strong data-f="valor"></strong></div></div>
+  <p><span class="sutil" data-f="sub"></span> · <strong data-f="estado"></strong></p>
+  <h3 style="font-size:14px">Últimos movimientos</h3>
+  <div class="tabla-caja"><table class="tabla"><thead><tr><th>Movimiento</th><th>Cantidad</th><th>Fecha</th></tr></thead><tbody id="det-movs"></tbody></table></div>
+  <form method="post" id="det-form" action="" autocomplete="off">{% csrf_token %}
+    <h3 style="font-size:14px">Registrar ingreso (compra)</h3>
+    {% if proveedores %}<div class="form-grid">
+      <div class="campo"><label for="d-can">Cantidad</label><div class="entrada"><input id="d-can" name="cantidad" inputmode="numeric" maxlength="4" value="5" required></div></div>
+      <div class="campo"><label for="d-cos">Costo unitario</label><div class="entrada"><input id="d-cos" name="costo" inputmode="decimal" maxlength="8" required></div></div>
+      <div class="campo campo--ancho"><label>Proveedor</label><div class="campo__chips">{% for x in proveedores %}<label><input type="radio" name="proveedor" value="{{ x.id }}" required><span>{{ x.empresa }}</span></label>{% endfor %}</div></div></div>
+    {% else %}<p class="sutil">Registre un proveedor activo para asociar las compras.</p>{% endif %}
+    <div class="modal__pie"><button type="button" class="boton boton--contorno" data-cerrar>Cerrar</button>{% if proveedores %}<button class="boton boton--oscuro">{% ico "mas" 18 %}Ingresar</button>{% endif %}</div>
+  </form>
+</dialog>
+<script>
+(function () {
+  var d = document.getElementById("dlg-detalle"); if (!d) return;
+  document.querySelectorAll(".js-detalle").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var v = JSON.parse(b.dataset.detalle);
+      d.querySelectorAll("[data-f]").forEach(function (e) { e.textContent = v[e.dataset.f] || ""; });
+      var t = document.getElementById("det-movs"); t.innerHTML = "";
+      v.movs.forEach(function (m) { var r = t.insertRow(); [m.t, m.c, m.f].forEach(function (x) { r.insertCell().textContent = x; }); });
+      if (!v.movs.length) t.insertRow().insertCell().textContent = "Sin movimientos.";
+      var f = document.getElementById("det-form"); f.action = b.dataset.url; f.reset();
+      var c = f.querySelector("[name=costo]"); if (c) c.value = v.costo;
+      var r = f.querySelector("[name=proveedor][value='" + v.proveedor + "']"); if (r) r.checked = true;
+      d.showModal();
+    });
+  });
+})();
+</script>
+{% include "componentes/_confirmar.html" %}
+{% endblock %}
