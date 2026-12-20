@@ -1,0 +1,49 @@
+{% extends "administrador/base_adm.html" %}
+{% load ui l10n %}
+{% block titulo %}Barberos{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><div class="encabezado__eyebrow">{{ eyebrow }}</div><h1>Barberos</h1><p>Equipo que atiende las citas de la barbería.</p></div>
+  <div class="encabezado__acciones"><button type="button" class="boton boton--cobre js-abrir" data-dialogo="dlg-barbero" data-titulo="Nuevo barbero" data-boton="Registrar barbero" data-valores='{"dias":[1,2,3,4,5,6],"entrada":"08:00","salida":"18:00"}'>{% ico "usuario-mas" 18 %}Nuevo barbero</button></div>
+</div>
+<section class="kpis">
+  {% include "componentes/_kpi.html" with titulo="Barberos" valor=k_n nota="en el equipo" icono="usuarios" %}
+  {% include "componentes/_kpi.html" with titulo="Activos" valor=k_act nota="atienden citas" icono="ok" %}
+  {% include "componentes/_kpi.html" with titulo="Inactivos" valor=k_inact nota="sin agenda" icono="usuario-x" %}
+  {% include "componentes/_kpi.html" with titulo="Citas de hoy" valor=k_hoy nota="de todo el equipo" icono="agenda" %}
+</section>
+<div class="barra"><div class="entrada">{% ico "buscar" 18 %}<input type="search" data-filtra="#t-barb" placeholder="Buscar barbero" aria-label="Buscar barbero"></div>
+  <div class="entrada entrada--select"><select data-filtra-estado="#t-barb" aria-label="Estado"><option value="">Todos los estados</option><option value="activo">Activos</option><option value="inactivo">Inactivos</option></select></div></div>
+<div class="tabla-caja"><div class="tabla-desplazable"><table class="tabla" id="t-barb">
+  <thead><tr><th>Barbero</th><th>Especialidad</th><th>Teléfono</th><th>Correo</th><th>Estado</th><th>Acciones</th></tr></thead>
+  <tbody>{% for b in barberos %}
+    <tr data-texto="{{ b.nombre|lower }}" data-estado="{% if b.activo %}activo{% else %}inactivo{% endif %}">
+      <td><div class="celda-persona"><span class="miniatura miniatura--foto" style="width:44px;height:44px"><img src="{{ b.foto|imagen }}" alt="" loading="lazy"></span><strong>{{ b.nombre }}</strong></div></td>
+      <td>{{ b.especialidad|default:"—" }}</td><td>{{ b.telefono }}</td><td>{{ b.correo }}</td>
+      <td><span class="insignia insignia--{% if b.activo %}activo{% else %}inactivo{% endif %}">{% if b.activo %}Activo{% else %}Inactivo{% endif %}</span></td>
+      <td><div class="tabla__acciones">
+        <button type="button" class="boton-icono js-abrir" title="Editar" aria-label="Editar" data-dialogo="dlg-barbero" data-titulo="Editar barbero" data-boton="Guardar cambios" data-valores="{{ b.valores_json }}">{% ico "ajustes" 19 %}</button>
+        <button type="button" class="boton-icono js-confirmar" title="{% if b.activo %}Desactivar{% else %}Activar{% endif %}" aria-label="Cambiar estado" data-url="{% url 'administrador:barbero_estado' b.id %}" data-titulo="{% if b.activo %}¿Desactivar{% else %}¿Activar{% endif %} al barbero?" data-texto="{{ b.nombre }}" data-boton="Sí, cambiar">{% ico "reiniciar" 19 %}</button>
+        <button type="button" class="boton-icono boton-icono--peligro js-confirmar" title="Retirar" aria-label="Retirar" data-url="{% url 'administrador:barbero_retirar' b.id %}" data-titulo="¿Retirar barbero?" data-texto="{{ b.nombre }} quedará inactivo: conserva su historial y deja de recibir citas." data-boton="Desactivar">{% ico "cerrar" 19 %}</button>
+      </div></td></tr>{% endfor %}</tbody></table></div>
+  <div class="vacio js-sin-resultados" {% if barberos %}hidden{% endif %}>{% ico "bandeja" 30 %}<span>No hay barberos que coincidan con el filtro.</span></div></div>
+
+<dialog class="modal modal--form" id="dlg-barbero" aria-labelledby="barb-t">
+  <form method="post" enctype="multipart/form-data" autocomplete="off" action="{% url 'administrador:barbero_guardar' %}">{% csrf_token %}<input type="hidden" name="id">
+    <div class="modal__cab"><span class="caja-icono">{% ico "usuario-mas" 20 %}</span><div><h2 id="barb-t" data-titulo>Nuevo barbero</h2><p data-solo-nuevo>Se crea su cuenta con rol barbero.</p><p data-solo-editar>Actualice datos y horario.</p></div></div>
+    <div class="form-grid">
+      <div class="campo campo--ancho"><label for="b-foto">Fotografía (vertical y nítida; PNG, JPG o WEBP, hasta 2 MB)</label><input id="b-foto" name="foto" type="file" accept="image/png,image/jpeg,image/webp"><span class="campo__ayuda" data-solo-editar>Si no sube otra, se conserva la actual.</span></div>
+      <div class="campo"><label for="b-nom">Nombre y apellido</label><div class="entrada"><input id="b-nom" name="nombre" maxlength="60" required></div></div>
+      <div class="campo"><label for="b-tel">Teléfono (10 dígitos)</label><div class="entrada"><input id="b-tel" name="telefono" maxlength="10" inputmode="numeric" required placeholder="09XXXXXXXX"></div></div>
+      <div class="campo"><label for="b-cor">Correo</label><div class="entrada"><input id="b-cor" name="correo" type="email" maxlength="120" placeholder="correo@barbershop.ec"></div><span class="campo__ayuda" data-solo-editar>El correo de acceso no se puede cambiar.</span></div>
+      <div class="campo"><label for="b-esp">Especialidad</label><div class="entrada"><input id="b-esp" name="especialidad" maxlength="50" placeholder="Ej.: Degradados y barba"></div></div>
+      <div class="campo campo--ancho" data-solo-nuevo><label for="b-cla">Contraseña inicial</label><div class="entrada"><input id="b-cla" name="clave" type="password" maxlength="128" autocomplete="new-password" placeholder="Mínimo 8 caracteres, con letras y números"></div></div>
+      <div class="campo campo--ancho"><label>Días de atención</label><div class="campo__chips">{% for n, d in dias %}<label><input type="checkbox" name="dias" value="{{ n }}"><span>{{ d }}</span></label>{% endfor %}</div></div>
+      <div class="campo"><label for="b-ent">Entrada</label><select id="b-ent" name="entrada">{% for h in horas|slice:":-1" %}<option>{{ h }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="b-sal">Salida</label><select id="b-sal" name="salida">{% for h in horas|slice:"1:" %}<option>{{ h }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="modal__pie"><button type="button" class="boton boton--contorno" data-cerrar>Cancelar</button><button class="boton boton--oscuro">{% ico "ok" 18 %}<span data-boton>Registrar barbero</span></button></div>
+  </form>
+</dialog>
+{% include "componentes/_confirmar.html" %}
+{% endblock %}
