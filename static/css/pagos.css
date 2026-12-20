@@ -1,0 +1,60 @@
+/* Mis pagos, comprobante y pago en línea. */
+.chips-filtro { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 20px; }
+.chips-filtro .chip { padding: 9px 16px; border: 1px solid var(--linea2); border-radius: 12px 4px 12px 4px; background: var(--blanco); color: var(--texto);
+                      font: 500 13px "Inter", sans-serif; text-decoration: none; transition: .15s; }
+.chips-filtro .chip:hover { background: var(--hover); }
+.chips-filtro .chip--activo { background: var(--negro); border-color: var(--negro); color: var(--claro); font-weight: 600; }
+.bloque-pagos { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
+.bloque-pagos h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.bloque-pagos h2 span { font: 600 13px "Inter", sans-serif; color: var(--gris); }
+.fila-pago { display: flex; align-items: center; gap: 16px; padding: 12px 16px; background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px 3px 12px 3px; }
+.fila-pago__ico { display: grid; place-items: center; flex: none; width: 52px; height: 52px; background: var(--alterna); border: 1px solid var(--linea); border-radius: 12px 3px 12px 3px; color: var(--cobre-txt); }
+.fila-pago__info { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.fila-pago__info strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fila-pago__info span, .fila-pago__met span { font-size: 12px; color: var(--gris); }
+.fila-pago__met { display: flex; flex-direction: column; gap: 2px; width: 130px; font-size: 13px; }
+.fila-pago__monto { width: 90px; text-align: right; font-size: 18px; font-weight: 700; }
+.fila-pago__nota { width: 150px; }
+.comprobante { display: flex; flex-direction: column; gap: 10px; padding: 20px; }
+.comprobante__cab { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; color: var(--cobre-txt); }
+.comprobante__serv strong { display: block; font-size: 16px; }
+.comprobante__serv span { font-size: 13px; color: var(--gris); }
+.comprobante__det { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.comprobante__det > div { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.comprobante__det dt { color: var(--gris); }
+.comprobante__det dd { margin: 0; font-weight: 600; text-align: right; }
+.comprobante__total { display: flex; justify-content: space-between; align-items: baseline; }
+.comprobante__total span { font-size: 15px; font-weight: 600; }
+.comprobante__total strong { font-size: 26px; }
+.metodo { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--linea); border-radius: 12px 3px 12px 3px; }
+.metodo--on { border: 2px solid var(--cobre); background: var(--hover); color: var(--cobre-txt); }
+.metodo div { flex: 1; display: flex; flex-direction: column; color: var(--texto); }
+.metodo strong { font-size: 14px; } .metodo span { font-size: 12px; color: var(--gris); }
+.tarjeta-datos { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+.tarjeta-datos .campo:nth-child(1) { grid-column: 1 / -1; }
+.tarjeta-datos .campo:nth-child(2) { grid-column: span 2; }
+.p-retencion { color: var(--err-txt); font-weight: 600; }
+@media (max-width: 800px) { .fila-pago { flex-wrap: wrap; } .fila-pago__met, .fila-pago__monto { width: auto; } .tarjeta-datos { grid-template-columns: 1fr 1fr; } .tarjeta-datos .campo:nth-child(2) { grid-column: 1 / -1; } }
+@media print { body * { visibility: hidden; } dialog[open], dialog[open] * { visibility: visible; } dialog[open] { position: absolute; inset: 0; } .modal__pie { display: none; } }
+.insignia--pagado { background: var(--ok-bg); color: var(--ok-txt); }
+
+/* Reembolsos */
+.reembolsos { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.reembolso { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-top: 4px solid var(--cobre); }
+.reembolso--aprobado { border-top-color: var(--ok); } .reembolso--rechazado { border-top-color: var(--err); } .reembolso--ejecutado { border-top-color: var(--negro); }
+.reembolso__cab { display: flex; justify-content: space-between; align-items: center; }
+.reembolso__valor { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.reembolso__valor b { font-size: 24px; }
+.reembolso__motivo { display: flex; gap: 8px; padding: 12px; font-size: 13px; background: var(--alterna); border-radius: 10px 3px 10px 3px; }
+.reembolso__motivo .ico { flex: none; color: var(--cobre); }
+.reembolso__estado--pendiente { background: var(--warn-bg); color: var(--warn-txt); }
+.reembolso__estado--aprobado { background: var(--ok-bg); color: var(--ok-txt); }
+.reembolso__estado--rechazado { background: var(--err-bg); color: var(--err-txt); }
+.reembolso__estado--ejecutado { background: var(--negro); color: var(--claro); }
+.reem-citas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.reem-cita { display: block; cursor: pointer; }
+.reem-cita input { position: absolute; opacity: 0; }
+.reem-cita > span { display: flex; flex-direction: column; gap: 2px; padding: 8px; font-size: 12px; background: var(--blanco); border: 1px solid var(--linea); border-radius: 10px 3px 10px 3px; }
+.reem-cita img { width: 100%; height: 60px; object-fit: contain; background: var(--crema); border-radius: 6px; }
+.reem-cita input:checked + span { border: 2px solid var(--cobre); background: var(--hover); padding: 7px; }
+.reem-cita input:focus-visible + span { outline: 2px solid var(--cobre); outline-offset: 2px; }
