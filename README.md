@@ -1,9 +1,56 @@
-# Barbershop · Sistema web de gestión de barbería (Django + PostgreSQL)
+# Barbershop · Sistema web de gestión de barbería
 
-Aplicación web escrita en **HTML, CSS y JavaScript** (carpetas separadas) sobre **Django**, con la base de datos
-**PostgreSQL alojada en Supabase** y conectada con el motor de Django (`django.db.backends.postgresql`, configurado en
-`barbershop/settings.py`). La lógica de negocio (reservar, cancelar, retener horario, predicciones) vive en la base:
-procedimientos, funciones, triggers y vistas, que se invocan con SQL parametrizado desde el cursor de Django.
+Barbershop es una aplicación web para administrar una barbería. Reemplaza el manejo manual de agendas, cobros e inventario por un sistema centralizado con una base de datos PostgreSQL, donde las reglas del negocio se validan en la propia base mediante funciones, procedimientos almacenados, triggers, vistas y cursores.
+
+Objetivo: organizar la atención de la barbería, evitar cruces de horarios y llevar el control de pagos, caja y productos.
+
+Usuarios del sistema:
+
+* Público: consulta los servicios y estilos, y puede solicitar atención sin cita.
+* Cliente: reserva, reprograma y cancela citas, y consulta sus pagos y reembolsos.
+* Barbero: gestiona su agenda, registra asistencia y atiende citas.
+* Administrador: gestiona citas, servicios, barberos, horarios, caja, inventario, proveedores y predicciones de demanda.
+
+## Aplicación en producción
+
+Enlace de ejecución:
+https://barbershop-7xf2.onrender.com
+
+La aplicación está desplegada mediante Render y permite acceder al sistema desde un navegador web.
+
+## Prototipo de Figma
+
+Prototipo actualizado:
+[Consultar archivos del prototipo de Figma](https://github.com/ramaguas-ship-it/Barbershop/tree/main/diseno/figma/Barbershop_V3)
+
+El prototipo contempla los flujos de:
+
+* Público
+* Cliente
+* Barbero
+* Administrador
+
+## Tecnologías principales
+
+* Python 3.12: lenguaje de programación en el que está escrita la lógica del servidor.
+* Django: framework web que gestiona las rutas, las vistas, los permisos por rol y la conexión con la base de datos.
+* PostgreSQL (Supabase): base de datos relacional que almacena la información y ejecuta las funciones, procedimientos, triggers, vistas y cursores; Supabase la aloja en la nube.
+* HTML, CSS y JavaScript: construyen la interfaz (estructura, estilos e interacción en el navegador).
+* Render para despliegue: plataforma que publica la aplicación en internet para acceder desde cualquier navegador.
+
+## Despliegue
+
+La aplicación Barbershop cuenta con una versión publicada en Render.
+
+* URL: https://barbershop-7xf2.onrender.com
+* Framework: Django.
+* Servidor: Render.
+* Base de datos: PostgreSQL alojada en Supabase.
+* Servidor de aplicación: Gunicorn.
+* Archivos estáticos: WhiteNoise.
+
+La configuración de producción utiliza variables de entorno para proteger las credenciales y parámetros de conexión.
+Para ejecutar localmente el proyecto, consultar la sección «Ejecutar (Windows)».
 
 ## Estructura
 
@@ -108,28 +155,99 @@ py -3.12 pruebas/prueba_web.py                                       (ingreso, r
 - Permisos por rol comprobados en cada vista, no solo ocultando botones.
 - Consultas parametrizadas (`%s`) por el cursor de Django. Nunca subir `.env` ni compartir sus claves.
 
+## Parte de Vera (módulos 1 y 8)
+
+Esta sección indica qué le corresponde a Vera en el proyecto y qué se hizo en cada parte.
+
+### Módulo 1. Base de datos
+* Diseño e implementación del modelo relacional en PostgreSQL: tablas, claves, relaciones y restricciones.
+* Funciones, procedimientos almacenados, triggers, vistas y cursores con las reglas del negocio.
+* Los cambios en tablas o funciones se coordinan con Vera.
+
+Archivos: `db/01_BarberShop.sql`, `db/02_extensiones_app.sql`, `db/04_telefono_10_digitos.sql`.
+
+### Módulo 8. Predicciones
+* Series diarias y funciones de pronóstico de demanda.
+* Procedimiento `sp_generar_prediccion`.
+* Riesgo de inasistencia, reposición de inventario, indicadores y servicios más vendidos.
+* Vistas de predicciones y de citas en riesgo, y cursor de recordatorios.
+
+Archivos: `db/03_predicciones_vera.sql`, `servicios/predicciones_bd.py`, `apps/administrador/predicciones.py`, `templates/administrador/predicciones.html`, `static/js/graficas.js`.
+
 ## Parte de Marcillo (módulos 2 y 9)
 
 Esta sección indica qué le corresponde a Marcillo en el proyecto y qué se hizo en cada parte.
 
 ### Módulo 2. Puente base de datos ↔ app
-- Conexión a PostgreSQL (Supabase) mediante Django, con pool de conexiones. psycopg se conserva únicamente como controlador de Django.
-- Traducción de los errores de la base de datos a mensajes comprensibles para el usuario.
-- Repositorio con todas las operaciones de datos que usa la aplicación. Ningún módulo consulta la base directamente: las consultas nuevas se solicitan a Marcillo.
-- Configuración por archivo `.env` (plantilla `.env.ejemplo`) e instalador de la base de datos (`instalar_bd.py`), con `diagnostico_ingreso.py` para revisar problemas de ingreso.
-- Rendimiento: cada lectura es una sola sentencia (antes BEGIN, consulta y COMMIT), los horarios de todos los barberos se piden en una consulta y la disponibilidad se guarda 3 segundos.
-- Proyecto Django base: `manage.py`, `requirements.txt` y `barbershop/` (configuración, rutas y arranque). El servicio de recordatorios por correo arranca con `runserver` y con gunicorn.
+* Conexión a PostgreSQL (Supabase) mediante Django, con pool de conexiones. psycopg se conserva únicamente como controlador de Django.
+* Traducción de los errores de la base de datos a mensajes comprensibles para el usuario.
+* Repositorio con todas las operaciones de datos que usa la aplicación. Ningún módulo consulta la base directamente: las consultas nuevas se solicitan a Marcillo.
+* Configuración por archivo `.env` (plantilla `.env.ejemplo`) e instalador de la base de datos (`instalar_bd.py`), con `diagnostico_ingreso.py` para revisar problemas de ingreso.
+* Rendimiento: cada lectura es una sola sentencia (antes BEGIN, consulta y COMMIT), los horarios de todos los barberos se piden en una consulta y la disponibilidad se guarda 3 segundos.
+* Proyecto Django base: `manage.py`, `requirements.txt` y `barbershop/` (configuración, rutas y arranque). El servicio de recordatorios por correo arranca con `runserver` y con gunicorn.
 
 Archivos: `servicios/conexion.py`, `servicios/config.py`, `servicios/repositorio.py`, `servicios/repositorio_pg.py`, `instalar_bd.py`, `diagnostico_ingreso.py`, `manage.py`, `requirements.txt`, `.env.ejemplo`, `barbershop/`.
 
 ### Módulo 9. Pruebas y documentación
-- `pruebas/prueba_integracion.py`: 36 pasos sobre la base y el repositorio.
-- `pruebas/prueba_web.py`: 201 pasos sobre la capa web (cliente, barbero y administración), con validaciones de entrada, permisos por rol y subida de imágenes.
-- Cada integrante agrega a estas pruebas los pasos de su módulo y documenta su parte. Marcillo reúne el informe final.
-- Todas las pruebas se ejecutan únicamente sobre una copia de la base de datos.
+* `pruebas/prueba_integracion.py`: 36 pasos sobre la base y el repositorio.
+* `pruebas/prueba_web.py`: 201 pasos sobre la capa web (cliente, barbero y administración), con validaciones de entrada, permisos por rol y subida de imágenes.
+* Cada integrante agrega a estas pruebas los pasos de su módulo y documenta su parte. Marcillo reúne el informe final.
+* Todas las pruebas se ejecutan únicamente sobre una copia de la base de datos.
 
 Archivos: `pruebas/`, `datos/demo.py`, `README.md`.
 
-### Pendientes de esta parte
-- Despliegue en un servidor: recolección de estáticos, gunicorn, variables de entorno y HTTPS.
-- Pruebas con el equipo e informe final.
+## Parte de Amagua (módulos 3 y 4)
+
+Esta sección indica qué le corresponde a Amagua en el proyecto y qué se hizo en cada parte.
+
+### Módulo 3. Diseño y estructura
+* Sistema de diseño: paleta, tipografías, componentes, identidad gráfica y estructura adaptable.
+* Navegación por rol: áreas, submódulos y presentación del panel de cada rol.
+* Prototipo en Figma.
+
+Archivos: `static/css/` (`tema.css`, `componentes.css`, `disposicion.css`), `static/fuentes/`, `static/img/`, `templates/base.html`, `templates/panel/`, `templates/componentes/`, `apps/acceso/templatetags/`, `apps/acceso/menus.py`, `apps/acceso/panel.py`, `static/js/ui.js`, `static/js/panel.js`, `diseno/figma/`.
+
+### Módulo 4 (parte). Acceso, perfil y página pública
+* Pantallas de ingreso, registro, recuperación de contraseña y perfiles de los tres roles.
+* Página pública: inicio y detalle de servicio.
+* Editor del sitio: portada, avisos, contacto, beneficios, secciones, textos e imágenes.
+
+Archivos: `apps/acceso/` (`views.py`, `perfil.py`, `urls.py`), `templates/acceso/`, `apps/publico/`, `templates/publico/` (`base_sitio.html`, `inicio.html`, `servicio.html`), `apps/administrador/sitio.py`, `templates/administrador/sitio.html`, `static/css/` (`perfil.css`, `sitio.css`), `static/js/` (`acceso.js`, `inicio.js`, `servicio.js`, `sitio.js`).
+
+## Parte de Barrionuevo (módulos 4 y 7)
+
+Esta sección indica qué le corresponde a Barrionuevo en el proyecto y qué se hizo en cada parte.
+
+### Módulo 4 (parte). Acceso, perfil y página pública
+* Seguridad: contraseñas con pbkdf2_sha256, bloqueo por intentos fallidos, CSRF y permisos por rol.
+* Servicio de correo y recordatorios.
+* Almacenamiento de imágenes y archivos subidos.
+
+Archivos: `servicios/seguridad.py`, `servicios/correo.py`, `servicios/almacenamiento.py`, `apps/acceso/decoradores.py`, `apps/acceso/middleware.py`, `apps/acceso/imagenes.py`.
+
+### Módulo 7. Administración
+* Agenda y citas del administrador.
+* Catálogo de servicios y estilos, barberos, turnos y horarios.
+* Caja, cobros y reembolsos.
+* Proveedores e inventario.
+* Reglas de `admin.css` compartidas con Amagua.
+
+Archivos: `apps/administrador/` (`agenda.py`, `almacen.py`, `caja.py`, `catalogo.py`, `comun.py`, `inicio.py`, `organizacion.py`, `urls.py`), `templates/administrador/`, `static/css/admin.css`, `static/css/catalogo.css`, `static/js/admin.js`.
+
+## Parte de Mesías (módulos 5 y 6)
+
+Esta sección indica qué le corresponde a Mesías en el proyecto y qué se hizo en cada parte.
+
+### Módulo 5. Cliente
+* Reservar y reprogramar citas, y consultar Mis citas.
+* Servicios, estilos y barberos.
+* Pagos, pago en línea, reembolsos y domicilio.
+
+Archivos: `apps/cliente/`, `templates/cliente/`, `static/css/` (`reserva.css`, `pagos.css`, `domicilio.css`), `static/js/` (`reservar.js`, `mis_citas.js`, `estilos.js`, `pago.js`, `pagos.js`, `domicilio.js`).
+
+### Módulo 6. Barbero y kiosco
+* Agenda, asistencia, clientes e historial del barbero.
+* Cita rápida.
+* «Llegué sin cita» (kiosco del local).
+
+Archivos: `apps/barbero/`, `templates/barbero/`, `templates/publico/sin_cita.html`, `templates/publico/sin_cita_listo.html`, `static/css/barbero.css`, `static/js/barbero.js`, `static/js/kiosco.js`.
