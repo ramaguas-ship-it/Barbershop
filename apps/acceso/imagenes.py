@@ -1,5 +1,6 @@
 """Subida de imágenes (PNG/JPG/WEBP, hasta 2 MB): se valida por el contenido, no por el nombre, y se guarda en static/<carpeta>/.
 Si Supabase Storage está configurado, también se sube allí y se devuelve la URL pública."""
+import os
 import re
 import secrets
 from pathlib import Path
@@ -34,13 +35,15 @@ def guardar_imagen(archivo, carpeta, prefijo="img"):
     if not ext:
         raise ErrorNegocio("Suba una imagen PNG, JPG o WEBP.")
     prefijo = re.sub(r"[^a-z0-9_]", "", prefijo.lower())[:20] or "img"
-    nombre = f"{carpeta}/{prefijo}_{secrets.token_hex(4)}{ext}"
+    nombre = f"{carpeta}/{prefijo}_{secrets.token_hex(16)}{ext}"
+    if almacenamiento.activo():
+        try:
+            return almacenamiento.subir_bytes(contenido, nombre)
+        except RuntimeError as e:
+            raise ErrorNegocio("No se pudo subir la imagen. Intente de nuevo.") from e
+    if os.environ.get("RENDER"):
+        raise ErrorNegocio("El almacenamiento de imágenes no está configurado.")
     destino = Path(settings.BASE_DIR) / "static" / nombre
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_bytes(contenido)
-    if almacenamiento.activo():
-        try:
-            return almacenamiento.subir(destino, nombre)
-        except RuntimeError as e:
-            raise ErrorNegocio("No se pudo subir la imagen. Intente de nuevo.") from e
     return nombre
