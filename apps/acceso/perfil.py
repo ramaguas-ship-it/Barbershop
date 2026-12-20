@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.shortcuts import redirect
 
+from servicios import almacenamiento
 from servicios.repositorio import ErrorNegocio, obtener_repositorio
 
 from .imagenes import guardar_imagen
@@ -45,7 +46,7 @@ def perfil(request, rol):
     seccion = request.GET.get("s") if request.GET.get("s") in dict(secciones) else "datos"
     if request.method == "POST":
         return _accion(request, repo, u, seccion)
-    foto = repo.foto_usuario(u["id"])
+    foto = almacenamiento.foto_privada(repo.foto_usuario(u["id"]), u["id"])
     barbero = _barbero_de(repo, u) if rol == "barbero" else None
     if rol == "cliente":
         mis = repo.citas(cliente_id=u["id"])
