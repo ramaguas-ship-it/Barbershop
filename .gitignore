@@ -1,0 +1,8 @@
+.env
+respaldos/
+staticfiles/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
