@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/sitio.css' %}">{% endblock %}
+{% block cuerpo %}
+<header class="sitio-cab" id="inicio">
+  <a class="marca" href="{% url 'publico:inicio' %}">
+    <span class="marca__logo">{% ico "tijeras" 18 %}</span>
+    <span><span class="marca__nombre">BARBERSHOP</span><span class="marca__sub">BARBERÍA · DESDE 2018</span></span>
+  </a>
+  <nav class="sitio-nav" id="sitio-nav" aria-label="Secciones">
+    {% for clave, texto in enlaces %}<a href="{% url 'publico:inicio' %}#{{ clave }}" data-ir="{{ clave }}">{{ texto }}</a>{% endfor %}
+    <a class="sitio-nav__solo-movil" href="{% url 'publico:sin_cita' %}">Llegué sin cita</a>
+    {% if not mi_panel %}<a class="sitio-nav__solo-movil" href="{% url 'acceso:ingresar' %}">Ingresar</a>{% endif %}
+  </nav>
+  <div class="sitio-cab__fin">
+    {% if mi_panel %}
+      <a class="boton" href="{{ mi_panel }}">{% ico "tablero" 18 %}Mi panel</a>
+    {% else %}
+      <a class="sitio-ingresar" href="{% url 'acceso:ingresar' %}">Ingresar</a>
+      <a class="boton" href="{% url 'publico:reservar' %}">{% ico "flecha" 18 %}Reservar</a>
+    {% endif %}
+    <button type="button" class="sitio-menu" id="sitio-menu" aria-label="Menú" aria-expanded="false">{% ico "menu" 22 %}</button>
+  </div>
+</header>
+<div class="poste"></div>
+{% block sitio %}{% endblock %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/sitio.js' %}"></script>{% block scripts_pagina %}{% endblock %}{% endblock %}

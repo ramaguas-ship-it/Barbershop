@@ -1,0 +1,162 @@
+{% extends "publico/base_sitio.html" %}
+{% load static ui %}
+{% block titulo %}Inicio{% endblock %}
+{% block sitio %}
+{% if k.aviso.activo and k.aviso.texto.strip %}
+<div class="aviso-sitio">{% ico "megafono" 16 %}<span>{{ k.aviso.texto }}</span></div>
+{% endif %}
+
+<section class="portada">
+  <div class="portada__texto">
+    <div class="etiqueta etiqueta--linea">{{ k.portada.etiqueta }}</div>
+    <h1 class="portada__titulo">{{ k.portada.linea1 }}<br>{{ k.portada.linea2 }} <em>{{ k.portada.destacada }}</em></h1>
+    <p class="portada__parrafo">{{ k.portada.texto }}</p>
+    <div class="portada__botones">
+      <a class="boton boton--grande" href="{% url 'publico:reservar' %}">{{ k.portada.boton }}{% ico "flecha" 18 %}</a>
+      <a class="boton boton--grande boton--contorno-claro" href="{% url 'publico:sin_cita' %}">{% ico "rayo" 18 %}Llegué sin cita</a>
+    </div>
+    <div class="portada__cifras">
+      <div><strong>{{ k.portada.valoracion }} ★</strong><span>valoración media</span></div>
+      <div><strong>{{ k.portada.clientes }}</strong><span>clientes atendidos</span></div>
+      <div><strong>08–18 h</strong><span>de lunes a sábado</span></div>
+    </div>
+  </div>
+  <div class="portada__visual">
+    <div class="portada__poste"></div>
+    <img class="portada__foto" src="{{ k.portada.imagen|imagen }}" alt="Barbero trabajando un corte">
+    <div class="ticket portada__turno">
+      <div class="portada__turno-etq">PRÓXIMO TURNO LIBRE · HOY</div>
+      <div class="portada__turno-hora">{% if turno %}{{ turno.0 }}{% else %}Mañana{% endif %}</div>
+      <div class="portada__turno-con">{% if turno %}con {{ turno.1 }}{% else %}Consulta la agenda{% endif %}</div>
+      <hr class="perforado">
+      <a class="enlace enlace--chico" href="{% url 'publico:reservar' %}">Reservar este turno →</a>
+    </div>
+  </div>
+</section>
+
+{% if sec.beneficios and beneficios %}
+<section class="beneficios" id="beneficios">
+  {% for b in beneficios %}
+  <article class="ticket beneficio revela">
+    <div class="beneficio__cab"><span class="beneficio__n">{{ b.n }}</span><span class="beneficio__ico">{% ico b.icono 24 %}</span></div>
+    <h3>{{ b.titulo }}</h3>
+    <p>{{ b.texto }}</p>
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if sec.servicios and servicios %}
+<section class="servicios" id="servicios">
+  <div class="seccion-cab">
+    <div>
+      <div class="etiqueta">Nuestros servicios</div>
+      <h2 class="titulo titulo--claro">{{ k.servicios.titulo }} <em>{{ k.servicios.destacada }}</em></h2>
+    </div>
+    <p class="seccion-cab__texto seccion-cab__texto--claro">{{ k.servicios.texto }}</p>
+  </div>
+  <div class="poste poste--fino"></div>
+  <div class="servicios__rejilla">
+    {% for s in servicios %}
+    <a class="servicio-card revela" href="{% url 'publico:servicio' s.id %}">
+      <div class="servicio-card__img"><img src="{{ s.imagen|imagen }}" alt="{{ s.nombre }}" loading="lazy"></div>
+      <div class="servicio-card__cuerpo">
+        <div class="servicio-card__nombre"><span class="servicio-card__n">{{ forloop.counter|stringformat:"02d" }}</span><h3>{{ s.nombre }}</h3></div>
+        <p>{{ s.descripcion }}</p>
+        <div class="servicio-card__pie">
+          <span class="servicio-card__dur">{% ico "reloj" 15 %}{{ s.duracion_min }} min</span>
+          <span class="servicio-card__precio">{{ s.precio|dinero }}</span>
+          <span class="servicio-card__ir">{% ico "flecha" 18 %}</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if sec.estilos and categorias %}
+<section class="estilos" id="estilos">
+  <div class="seccion-cab">
+    <div>
+      <div class="etiqueta">Catálogo de cortes y tintes</div>
+      <h2 class="titulo">{{ k.estilos.titulo }} <em>{{ k.estilos.destacada }}</em></h2>
+    </div>
+    <div class="estilos__lado">
+      <p class="seccion-cab__texto">{{ k.estilos.texto }}</p>
+      <div class="estilos__elegido" id="estilo-texto" data-vacio="Aún no has elegido un estilo.">Aún no has elegido un estilo.</div>
+      <a class="boton boton--oscuro" id="estilo-reservar" href="{% url 'publico:reservar' %}" data-base="{% url 'publico:reservar' %}">{% ico "flecha" 18 %}Reservar con mi elección</a>
+    </div>
+  </div>
+  <div class="chips" role="tablist" aria-label="Categorías">
+    {% for c in categorias %}<button type="button" class="chip{% if forloop.first %} chip--activo{% endif %}" data-cat="{{ c.clave }}" role="tab">{{ c.nombre }}</button>{% endfor %}
+  </div>
+  {% for c in categorias %}
+  <div class="estilos__rejilla" data-panel="{{ c.clave }}"{% if not forloop.first %} hidden{% endif %}>
+    {% for e in c.estilos %}
+    <button type="button" class="estilo{% if e.id == estilo_elegido %} estilo--elegido{% endif %}" data-id="{{ e.id }}" data-nombre="{{ e.nombre }}" aria-pressed="{% if e.id == estilo_elegido %}true{% else %}false{% endif %}">
+      <span class="estilo__marca">{% ico "ok" 14 %}</span>
+      <span class="estilo__img"><img src="{{ e.imagen|imagen }}" alt="{{ e.nombre }}" loading="lazy"></span>
+      <span class="estilo__nombre">{{ e.nombre }}</span>
+      {% if e.descripcion %}<span class="estilo__texto">{{ e.descripcion }}</span>{% endif %}
+      {% if e.precio is not None %}<span class="estilo__precio">{{ e.precio|dinero }} · precio especial</span>{% endif %}
+    </button>
+    {% empty %}<p class="sutil">Esta categoría aún no tiene estilos.</p>{% endfor %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if sec.equipo and barberos %}
+<section class="equipo" id="equipo">
+  <div class="seccion-cab">
+    <div>
+      <div class="etiqueta">Nuestro equipo</div>
+      <h2 class="titulo">{{ equipo.titulo }} <em>{{ equipo.destacada }}</em></h2>
+    </div>
+    <p class="seccion-cab__texto">{{ equipo.texto }}</p>
+  </div>
+  <div class="equipo__rejilla">
+    {% for b in barberos %}
+    <article class="barbero revela">
+      <img class="barbero__foto" src="{{ b.foto|imagen }}" alt="{{ b.nombre }}" loading="lazy">
+      <h3>{{ b.nombre }}</h3>
+      <span>{{ b.especialidad|default:"Barbero" }}</span>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if sec.nosotros %}
+<section class="nosotros" id="nosotros">
+  <div class="nosotros__cuerpo">
+    <img class="nosotros__foto" src="{{ k.nosotros.imagen|imagen }}" alt="Interior de la barbería" loading="lazy">
+    <div class="nosotros__texto">
+      <div class="etiqueta">Nuestra esencia</div>
+      <h2 class="titulo">{{ k.nosotros.titulo }} <em>{{ k.nosotros.destacada }}</em></h2>
+      <p>{{ k.nosotros.texto }}</p>
+      <div><a class="boton" href="{% url 'publico:reservar' %}">{% ico "flecha" 18 %}Agendar visita</a></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<footer class="contacto" id="contacto">
+  <div class="poste"></div>
+  <div class="contacto__cuerpo">
+    <div class="contacto__datos">
+      <div class="dato"><span class="dato__ico">{% ico "telefono" 18 %}</span><div><small>Reservas</small><strong>{{ k.contacto.telefono }}</strong></div></div>
+      <div class="dato"><span class="dato__ico">{% ico "reloj" 18 %}</span><div><small>Horario</small><strong>{{ k.contacto.horario }}</strong></div></div>
+      <div class="dato"><span class="dato__ico">{% ico "pin" 18 %}</span><div><small>Dirección</small><strong>{{ k.contacto.direccion }}, {{ k.contacto.ciudad }}</strong></div></div>
+      <div class="dato"><span class="dato__ico">{% ico "arroba" 18 %}</span><div><small>Instagram</small><strong>{{ k.contacto.instagram }}</strong></div></div>
+    </div>
+    <hr class="contacto__linea">
+    <div class="contacto__pie">
+      <a class="marca" href="#inicio"><span class="marca__logo">{% ico "tijeras" 18 %}</span><span><span class="marca__nombre">BARBERSHOP</span><span class="marca__sub">BARBERÍA · DESDE 2018</span></span></a>
+      <span>© 2026 Barbershop · Proyecto integrador UTEQ</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+{% block scripts_pagina %}<script src="{% static 'js/inicio.js' %}"></script>{% endblock %}

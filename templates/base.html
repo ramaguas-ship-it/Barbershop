@@ -1,0 +1,18 @@
+{% load static ui %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Barbershop{% endblock %} · Barbershop</title>
+  <link rel="stylesheet" href="{% static 'css/tema.css' %}">
+  <link rel="stylesheet" href="{% static 'css/componentes.css' %}">
+  <link rel="stylesheet" href="{% static 'css/disposicion.css' %}">
+  {% block estilos %}{% endblock %}
+</head>
+<body>
+  {% block cuerpo %}{% endblock %}
+  {% include "componentes/_toasts.html" %}
+  <script src="{% static 'js/ui.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

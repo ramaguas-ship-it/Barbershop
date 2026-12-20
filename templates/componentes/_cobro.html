@@ -1,0 +1,23 @@
+{% load ui %}{# Diálogo de cobro compartido (barbero y administración). Los botones .js-cobrar llevan data-url, data-monto, data-servicio, data-cliente, data-pagada. #}
+<dialog class="modal" id="dialogo-cobro" aria-labelledby="cobro-titulo">
+  <form method="post" id="form-cobro">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div class="modal__cab">
+      <span class="caja-icono">{% ico "recibo" 20 %}</span>
+      <div><h2 id="cobro-titulo">Terminar y cobrar</h2><p id="cobro-sub"></p></div>
+    </div>
+    <div class="cobro-monto"><div class="doble"><strong id="cobro-servicio"></strong><span id="cobro-cliente"></span></div><b id="cobro-total"></b></div>
+    <p class="sutil" id="cobro-nota"></p>
+    <div class="campo" id="cobro-metodos">
+      <label>Método de pago</label>
+      <div class="chips-filtro">
+        {% for m in metodos %}<label class="chip"><input type="radio" name="metodo" value="{{ m }}" {% if forloop.first %}checked{% endif %}>{{ m }}</label>{% endfor %}
+      </div>
+    </div>
+    <div class="modal__pie">
+      <button type="button" class="boton boton--contorno" id="cobro-cerrar">Cancelar</button>
+      <button type="submit" class="boton boton--oscuro" id="cobro-ok">{% ico "ok" 18 %}<span>Registrar cobro</span></button>
+    </div>
+  </form>
+</dialog>

@@ -1,0 +1,3 @@
+{% load ui %}{# Galería de imágenes: parámetros nombre (campo), valor (ruta actual). #}
+<div class="galeria">{% for r in galeria %}<label class="galeria__item"><input type="radio" name="{{ nombre }}" value="{{ r }}"{% if r == valor %} checked{% endif %}><span><img src="{{ r|imagen }}" alt="{{ r }}" loading="lazy"></span></label>{% endfor %}</div>
+<div class="campo"><label for="{{ nombre }}-n">Subir imagen nueva (PNG, JPG o WEBP, hasta 2 MB; mejor vertical, de al menos 1000 px)</label><input id="{{ nombre }}-n" type="file" name="{{ nombre }}_nueva" accept="image/png,image/jpeg,image/webp"></div>

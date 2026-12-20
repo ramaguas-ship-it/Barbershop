@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block cuerpo %}
+<header class="barra-sup">
+  <button type="button" class="menu-movil" id="abrir-ir-a-movil" aria-label="Áreas">{% ico "menu" 22 %}</button>
+  <a class="marca" href="{{ inicio_url }}" title="Inicio">
+    <span class="marca__logo">{% ico "tijeras" 18 %}</span>
+    <span><span class="marca__nombre">BARBERSHOP</span><span class="marca__sub">{{ subtitulo_rol }}</span></span>
+  </a>
+  <nav class="areas" aria-label="Áreas">
+    {% for t in tabs %}
+    <a class="area{% if t.activa %} area--activa{% endif %}" href="{{ t.url }}" title="{{ t.nombre }}">
+      {% ico t.icono 18 %}<span class="area__txt">{{ t.nombre }}</span>{% if t.avisos %}<span class="area__aviso">{{ t.avisos }}</span>{% endif %}
+    </a>
+    {% endfor %}
+  </nav>
+  <div class="barra-sup__fin">
+    <button type="button" class="ir-a" id="abrir-ir-a" title="Buscar un módulo">{% ico "buscar" 18 %}<span>Ir a…</span></button>
+    {% if menu_ancho %}<div class="fecha-hoy">{% ico "calendario" 15 %}{{ fecha_hoy }}</div>{% endif %}
+    {% if accion %}<a class="cta" href="{{ accion.url }}">{% ico accion.icono 18 %}<span>{{ accion.nombre }}</span></a>{% endif %}
+    <details class="usuario">
+      <summary>
+        <span class="avatar">{{ request.usuario.nombre|inicial }}</span>
+        {% if menu_ancho %}<span class="usuario__txt"><strong>{{ request.usuario.nombre|truncatechars:18 }}</strong><span>{{ rol_texto }}</span></span>{% endif %}
+        {% ico "abajo" 18 %}
+      </summary>
+      <div class="usuario__menu">
+        <a href="/{{ rol }}/perfil/">{% ico "ajustes" 18 %}Configuración y perfil</a>
+        {% if rol == "cliente" %}<a href="/cliente/domicilio/">{% ico "casa" 18 %}Mi domicilio</a>{% endif %}
+        <hr>
+        <form method="post" action="{% url 'acceso:salir' %}">{% csrf_token %}<button type="submit">{% ico "salir" 18 %}Cerrar sesión</button></form>
+      </div>
+    </details>
+  </div>
+</header>
+<div class="poste"></div>
+<div class="talon">
+  {% if area_activa %}<div class="talon__area">{% ico area_activa.icono 18 %}{{ area_activa.nombre }}</div>{% endif %}
+  <div class="talon__mods">
+    {% for m in subnav %}<a class="modulo{% if m.activo %} modulo--activo{% endif %}" href="{{ m.url }}">{% ico m.icono 17 %}{{ m.nombre }}</a>{% endfor %}
+  </div>
+</div>
+
+<main class="contenido"><div class="pagina">{% block contenido %}{% endblock %}</div></main>
+
+<dialog class="modal" id="dialogo-ir-a" aria-labelledby="ir-a-titulo">
+  <div class="modal__cab">
+    <span class="caja-icono">{% ico "buscar" 20 %}</span>
+    <div><h2 id="ir-a-titulo">Ir a…</h2><p>Todos sus módulos en un solo lugar.</p></div>
+  </div>
+  <div class="modal__cuerpo">
+    <div class="entrada">{% ico "buscar" 18 %}<input type="search" id="ir-a-buscar" placeholder="Escriba: inventario, citas, reembolsos…" autocomplete="off"></div>
+    <div class="modulo-lista" id="ir-a-lista">
+      {% for a in todas_areas %}
+        <h3 data-area="{{ a.nombre|lower }}">{{ a.nombre }}</h3>
+        {% for m in a.modulos %}<a href="{{ m.url }}" data-nombre="{{ m.nombre|lower }} {{ a.nombre|lower }}">{% ico m.icono 18 %}<span>{{ m.nombre }}</span>{% ico "flecha" 16 %}</a>{% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+  <div class="modal__pie"><button type="button" class="boton boton--contorno" id="ir-a-cerrar">Cerrar</button></div>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/panel.js' %}"></script>{% block scripts_pagina %}{% endblock %}{% endblock %}

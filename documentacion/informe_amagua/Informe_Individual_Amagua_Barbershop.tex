@@ -1,0 +1,365 @@
+% !TeX program = pdflatex
+% Plantilla institucional editable — UTEQ 
+% Compatible con Overleaf usando pdfLaTeX (compilador predeterminado).
+\documentclass[12pt,a4paper,oneside]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+% NewTX es una fuente tipo Times compatible con pdfLaTeX y Overleaf.
+% Para la fuente exacta Times New Roman sería necesario usar XeLaTeX.
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[a4paper,top=2.25cm,bottom=2.2cm,left=2.4cm,right=2.2cm,headheight=28pt]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\definecolor{azul}{HTML}{122A46}
+\definecolor{azulmedio}{HTML}{254B71}
+\definecolor{turquesa}{HTML}{008D95}
+\definecolor{dorado}{HTML}{E2B45E}
+\definecolor{tint}{HTML}{F3F7FA}
+\definecolor{gris}{HTML}{566579}
+\definecolor{borde}{HTML}{D8E2EB}
+\definecolor{codigo}{HTML}{F7F9FC}
+\definecolor{verdeorcid}{HTML}{A6CE39}
+% =================== DATOS EDITABLES ===================
+\newcommand{\universidad}{UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}
+\newcommand{\facultad}{FACULTAD DE CIENCIAS DE LA COMPUTACIÓN}
+\newcommand{\carrera}{CARRERA DE INGENIERÍA DE SOFTWARE}
+\newcommand{\materia}{Administración de Base de Datos}
+\newcommand{\tema}{Informe individual de avance: Barbershop}
+\newcommand{\estudiante}{Robyn Willian Amagua Sacón}
+\newcommand{\docente}{Ing. José Steven Cordero Bazurto}
+\newcommand{\orcidestudiante}{0009-0006-7363-4276} % Reemplace con su ORCID real
+\newcommand{\curso}{Quinto nivel — Paralelo A}
+\newcommand{\fechaentrega}{19 de diciembre de 2026}
+\newcommand{\lugar}{Quevedo -- Ecuador}
+\newcommand{\anio}{2026}
+% Colocar el escudo en logos/logo-uteq.png (carpeta logos junto al .tex).
+% Si no existe, se muestra un monograma decorativo.
+\newcommand{\logoinstitucional}{%
+  \IfFileExists{logos/logo-uteq.png}{\includegraphics[height=3.1cm,keepaspectratio]{logos/logo-uteq.png}}{%
+    \begin{tikzpicture}\draw[turquesa,line width=1.5pt] (0,0) circle (1.12);
+    \node[font=\bfseries\Large,text=azul] at (0,0) {UTEQ};\end{tikzpicture}}}
+\newcommand{\orcidperfil}{\href{https://orcid.org/\orcidestudiante}{\tikz[baseline=-0.15em]{\node[circle,fill=verdeorcid,inner sep=1.8pt,text=white,font=\sffamily\bfseries\scriptsize]{iD};}\enspace\textcolor{black}{\orcidestudiante}}}
+% Numeraciones con punto final: 1. Introducción / 2.1. Objetivo general
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}.}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black,pdftitle={\tema},pdfauthor={\estudiante}}
+\addto\captionsspanish{\renewcommand{\contentsname}{Contenido}\renewcommand{\listfigurename}{Índice de figuras}\renewcommand{\listtablename}{Índice de tablas}}
+\titleformat{\section}{\Large\bfseries\color{black}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{black}}{\thesubsection}{0.75em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{black}}{\thesubsubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{19pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{5pt}
+\titlecontents{section}[0em]{\vspace{4pt}\bfseries\color{black}}{\contentslabel{2.2em}}{}{\titlerule*[0.6pc]{.}\contentspage}
+\captionsetup{font=small,labelfont={bf,color=black},labelsep=period}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textbf{UTEQ}\enspace|\enspace Ingeniería de Software}
+\fancyhead[R]{\small Informe académico}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{borde}\leaders\hrule height \headrulewidth\hfill}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\footrulewidth}{0pt}
+\newtcolorbox{destacado}[1][]{enhanced,breakable,colback=tint,colframe=borde,boxrule=.6pt,arc=2mm,
+  borderline west={3pt}{0pt}{turquesa},left=13pt,right=11pt,top=9pt,bottom=9pt,#1}
+\newtcolorbox{resultado}[1][]{enhanced,breakable,colback=white,colframe=turquesa!55,boxrule=.75pt,arc=2mm,
+ title={\bfseries Resultado o hallazgo},coltitle=black,colbacktitle=tint,#1}
+\lstdefinestyle{estiloUTEQ}{backgroundcolor=\color{codigo},basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{black}\bfseries,commentstyle=\color{black}\itshape,
+  stringstyle=\color{black},numbers=left,numberstyle=\tiny\color{black},
+  numbersep=10pt,stepnumber=1,frame=single,rulecolor=\color{borde},framesep=8pt,
+  breaklines=true,breakatwhitespace=false,showstringspaces=false,tabsize=2,
+  keepspaces=true,columns=fullflexible,captionpos=b,xleftmargin=7pt,xrightmargin=3pt}
+\lstset{style=estiloUTEQ}
+\renewcommand{\lstlistingname}{Código}
+\renewcommand{\lstlistlistingname}{Índice de códigos}
+% Recuadro para una fotografía aún no disponible. Sustituir por \includegraphics.
+\newcommand{\imagenplaceholder}[1]{\begin{tikzpicture}
+ \node[draw=borde,fill=tint,rounded corners=3pt,minimum width=.89\linewidth,
+ minimum height=5.4cm,align=center,text=black,font=] {\Large\bfseries Evidencia fotográfica\\[6pt]\normalsize #1\\[7pt]\small Reemplazar con \texttt{\textbackslash includegraphics}};
+ \end{tikzpicture}}
+\begin{document}
+% ========================= PORTADA =========================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[azul] (current page.north west) rectangle ([yshift=-1.05cm]current page.north east);
+  \fill[turquesa] ([yshift=-1.05cm]current page.north west) rectangle ([yshift=-1.12cm]current page.north east);
+  \fill[azul] ([yshift=1.05cm]current page.south west) rectangle (current page.south east);
+  \fill[dorado] ([xshift=1.8cm,yshift=1.05cm]current page.south west) rectangle
+  ([xshift=5.7cm,yshift=1.12cm]current page.south west);
+\end{tikzpicture}
+\vspace*{0.35cm}
+\begin{center}
+\logoinstitucional\\[0.55cm]
+{\normalsize\bfseries\color{black}\universidad}\\[0.16cm]
+{\small\color{black}\facultad}\\[0.12cm]
+{\small\bfseries\color{black}\carrera}
+\end{center}
+\vspace{1.25cm}
+\begin{center}
+{\small\bfseries\color{black}\MakeUppercase{INFORME ACADÉMICO}}\\[0.48cm]
+{\fontsize{23}{27}\selectfont\bfseries\color{black}\tema}\\[0.65cm]
+{\color{dorado}\rule{3.7cm}{2pt}}\\[0.35cm]
+{\large\color{black}\materia}
+\end{center}
+\vfill
+\begin{tcolorbox}[colback=tint,colframe=borde,arc=2mm,boxrule=.7pt,left=15pt,right=15pt,top=12pt,bottom=12pt]
+% Ambas columnas centradas verticalmente para alinear etiqueta y valor.
+\renewcommand{\arraystretch}{1.75}
+\begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}m{3.1cm}>{\raggedright\arraybackslash}m{10.7cm}@{}}
+Estudiante: & \estudiante\\
+ORCID: & \orcidperfil\\
+Docente: & \docente\\
+Curso: & \curso\\
+Entrega: & \fechaentrega
+\end{tabular}
+\end{tcolorbox}
+\vspace{0.65cm}
+\begin{center}{\bfseries\color{black}\lugar\quad |\quad\anio}\end{center}
+\vspace{0.35cm}
+\end{titlepage}
+% ========================= PRELIMINARES =========================
+\pagenumbering{roman}
+\setcounter{page}{1}
+\tableofcontents
+\clearpage
+% Activar estos índices si el documento contiene varias figuras o tablas:
+% \listoffigures\clearpage
+% \listoftables\clearpage
+% \lstlistoflistings\clearpage
+\pagenumbering{arabic}
+% ========================= CUERPO DEL INFORME =========================
+\section{Introducción}
+Mi responsabilidad es mantener la identidad visual de Barbershop y facilitar el uso del sistema mediante interfaces coherentes para cliente, barbero y administrador. En este avance la aplicación se migró de Flet a Django, con plantillas HTML, hojas CSS y JavaScript separados. PostgreSQL continúa como base de datos del proyecto, alojada en Supabase~\cite{asignacion}.
+
+El módulo 3 comprende el sistema de diseño, los componentes y la estructura de navegación. Mi parte del módulo 4 comprende acceso, perfiles, página pública y editor. La seguridad, el correo y el almacenamiento corresponden a Barrionuevo; la lógica de reservas, agenda y kiosco, a Mesias; la conexión y las pruebas generales, a Marcillo; y las consultas SQL y las predicciones, a Vera.
+
+\section{Objetivos}
+\subsection{Objetivo general}
+Mantener la identidad visual y las interfaces de acceso, perfil, página pública y navegación de Barbershop en su versión Django, y documentar el estado de su revisión.
+\subsection{Objetivos específicos}
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item Conservar la paleta, las tipografías y los componentes del sistema de diseño.
+\item Mantener la navegación por rol y las pantallas de acceso, perfil, sitio público y editor.
+\item Revisar la adaptación móvil de las pantallas principales.
+\item Documentar la verificación con capturas de la aplicación en ejecución y sus límites.
+\end{itemize}
+
+\section{Desarrollo}
+\subsection{Trabajo desarrollado en el avance}
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item \textbf{Identidad visual.} Se mantiene la paleta principal (\texttt{\#181A17}, \texttt{\#252822}, \texttt{\#CE996D}, \texttt{\#F5F3EE} y \texttt{\#FFFFFF}), Inter para los textos e Instrument Serif para los títulos. Las esquinas asimétricas, el poste de barbería y los componentes tipo talonario conservan la personalidad del sistema.
+\item \textbf{Navegación por rol.} El administrador dispone de áreas independientes para Sitio y Predicciones. El barbero accede a Mi jornada, Citas y Clientes; el cliente, a Explorar, Mis reservas y Pagos. El menú de usuario permite consultar el perfil y cerrar sesión.
+\item \textbf{Acceso y sitio público.} Se revisaron las pantallas de ingreso, registro y recuperación, la página de inicio, el detalle de servicio, los perfiles de los tres roles y las cuatro pestañas del editor. Las evidencias muestran la aplicación en ejecución, no simulaciones.
+\item \textbf{Adaptación móvil.} Se revisaron el inicio público y el formulario de ingreso con la emulación de Chrome a 400 $\times$ 815 px. No equivale a probar todos los módulos ni todos los dispositivos.
+\end{itemize}
+
+\subsection{Archivos a cargo}
+Los archivos pertenecen a mi alcance según el documento actualizado de asignación. La tabla describe su responsabilidad en Django; no significa que todos hayan sido modificados individualmente en esta revisión.
+\begin{table}[H]\centering
+\caption{Archivos y carpetas a cargo}\label{tab:archivos}
+\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{7.4cm}X@{}}
+\toprule
+Archivos y carpetas & Responsabilidad\\ \midrule
+\texttt{static/css/tema.css}, \texttt{componentes.css}, \texttt{disposicion.css}; \texttt{static/fuentes/}; \texttt{static/img/} & Variables de diseño, tipografías, componentes, identidad gráfica y estructura adaptable.\\
+\texttt{templates/base.html}; \texttt{templates/panel/}; \texttt{templates/componentes/}; \texttt{apps/acceso/templatetags/}; \texttt{static/js/ui.js}, \texttt{panel.js} & Plantillas compartidas, iconos, indicadores, navegación y comportamiento de la interfaz.\\
+\texttt{apps/acceso/menus.py}, \texttt{panel.py} & Áreas, submódulos y presentación del panel de cada rol.\\
+\texttt{apps/acceso/views.py}, \texttt{perfil.py}, \texttt{urls.py}; \texttt{templates/acceso/}; \texttt{static/js/acceso.js}; \texttt{static/css/perfil.css} & Pantallas de ingreso, registro, recuperación y configuración de perfiles.\\
+\texttt{apps/publico/}; \texttt{templates/publico/base\_sitio.html}, \texttt{inicio.html}, \texttt{servicio.html}; \texttt{static/css/sitio.css}; \texttt{static/js/inicio.js}, \texttt{servicio.js}, \texttt{sitio.js} & Inicio público, detalle del servicio e interacciones de la página. Las funciones del kiosco se coordinan con Mesias.\\
+\texttt{apps/administrador/sitio.py}; \texttt{templates/administrador/sitio.html} y \texttt{\_galeria.html} & Editor de portada, avisos y contacto, beneficios, secciones, textos e imágenes. Reglas de \texttt{admin.css} compartidas con Barrionuevo.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Relación con PostgreSQL}
+Las vistas usan el repositorio de la aplicación y no realizan consultas SQL directas. El archivo \texttt{db/02\_extensiones\_app.sql} define, entre otras, \texttt{app.perfil\_usuario}, \texttt{app.preferencias}, \texttt{app.contenido\_sitio} y \texttt{app.recuperacion\_clave}, que respaldan los datos de las interfaces. El modelo y los scripts SQL se coordinan con Vera, y el acceso a datos en \texttt{servicios/repositorio\_pg.py}, con Marcillo. No se aplicó ni modificó SQL durante esta revisión visual.
+
+\subsection{Resultados de la verificación}
+\begin{table}[H]\centering
+\caption{Resultados de la verificación}\label{tab:verificacion}
+\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Comprobación & Resultado y alcance\\ \midrule
+Comprobación Django & \texttt{manage.py check}: 0 incidencias reportadas (Figura~\ref{fig:1}).\\
+Arranque local & Servidor de desarrollo Django 6.1.4 iniciado; el navegador mostró las pantallas (Figuras~\ref{fig:2} a~\ref{fig:23}).\\
+Pantallas y menús & Inicio, acceso, perfiles de los tres roles y editor: visualización revisada. Las funciones compartidas de citas se muestran como contexto de navegación.\\
+Responsive & Inicio e ingreso a 400 $\times$ 815 px mediante emulación (Figuras~\ref{fig:24} y~\ref{fig:25}).\\
+Incidencia visual & En Mis citas del cliente se muestra el mensaje de ausencia de resultados junto con dos registros visibles (Figura~\ref{fig:21}). Se recomienda coordinar su corrección con Mesias.\\
+Pruebas funcionales & No se ejecutó aquí la suite completa, ni se verificó el envío SMTP, la carga real a Supabase Storage o la persistencia de cambios del editor.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Evidencias}
+\begin{destacado}
+\textbf{Nota de privacidad.} Las figuras se recortaron para eliminar el navegador y se aplicaron máscaras opacas irreversibles sobre rutas locales, nombres, fotografías, iniciales y datos de contacto. Las capturas muestran el estado observado, sin alterar resultados ni simular operaciones.
+\end{destacado}
+\subsubsection{Evidencia técnica del inicio de Django}
+\begin{figure}[H]\centering
+\includegraphics[width=.95\linewidth]{imagenes/fig01.png}
+\caption{Comprobación de configuración de Django: el comando \texttt{manage.py check} informa cero incidencias.}\label{fig:1}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.95\linewidth]{imagenes/fig02.png}
+\caption{Inicio del servidor local de desarrollo con Django 6.1.4. No acredita un despliegue de producción.}\label{fig:2}
+\end{figure}
+La revisión se realizó mediante la aplicación iniciada por el estudiante en su equipo. El comando de comprobación verifica la configuración de Django; no sustituye las pruebas de las reglas de negocio ni de integración con PostgreSQL.
+
+\subsubsection{Interfaz pública y catálogo}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig03.png}
+\caption{Inicio público: identidad visual, oferta, navegación y accesos para reserva y atención sin cita.}\label{fig:3}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig04.png}
+\caption{Detalle de servicio: duración, precio, descripción y tarjetas de estilos; entrada a la reserva.}\label{fig:4}
+\end{figure}
+\subsubsection{Pantallas de acceso, registro y recuperación}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig05.png}
+\caption{Ingreso: campos de correo y contraseña, recuperación y acceso a registro.}\label{fig:5}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig06.png}
+\caption{Registro: campos de contacto, requisitos de contraseña y consentimiento visible.}\label{fig:6}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig07.png}
+\caption{Recuperación: formulario para solicitar el código de seis dígitos. Envío no comprobado.}\label{fig:7}
+\end{figure}
+\subsubsection{Panel y perfil del administrador}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig08.png}
+\caption{Panel del administrador: indicadores, navegación y áreas Sitio y Predicciones independientes.}\label{fig:8}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig09.png}
+\caption{Perfil del administrador: datos personales, cuenta y pestañas de configuración.}\label{fig:9}
+\end{figure}
+\subsubsection{Editor de la página pública}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig10.png}
+\caption{Editor de la página pública, pestaña Portada: campos de texto, valoración y llamada a la acción.}\label{fig:10}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig11.png}
+\caption{Portada, parte inferior: imagen existente, selector de archivo y botón Guardar y publicar; carga no probada.}\label{fig:11}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig12.png}
+\caption{Aviso y contacto: interruptor, texto del aviso y campos de información de contacto.}\label{fig:12}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig13.png}
+\caption{Beneficios: activación y edición individual de las tarjetas de la página pública.}\label{fig:13}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig14.png}
+\caption{Secciones y textos: selección de secciones visibles y edición de servicios y catálogo.}\label{fig:14}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig15.png}
+\caption{Secciones y textos, continuación: contenido de Barberos y Nosotros; selector de imagen.}\label{fig:15}
+\end{figure}
+\subsubsection{Panel, perfil y citas del barbero}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig16.png}
+\caption{Panel del barbero: menú de jornada, citas y clientes; agenda y accesos rápidos.}\label{fig:16}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig17.png}
+\caption{Perfil del barbero: fotografía, información personal y opciones específicas del rol.}\label{fig:17}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig18.png}
+\caption{Mis citas del barbero: tabla, filtros, estados y acciones de asistencia. No se modificaron citas.}\label{fig:18}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig19.png}
+\caption{Cita rápida del barbero: atención en curso y acciones disponibles. Evidencia visual del módulo compartido.}\label{fig:19}
+\end{figure}
+\subsubsection{Llegué sin cita y panel del cliente}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig20.png}
+\caption{Página Llegué sin cita: selección de servicio, barbero y resumen, sin registrar un turno.}\label{fig:20}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig21.png}
+\caption{Mis citas del cliente: estado de sus reservas. Se observa el mensaje de vacío junto a registros existentes.}\label{fig:21}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig22.png}
+\caption{Perfil del cliente: datos personales, preferencias, seguridad y cuenta.}\label{fig:22}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/fig23.png}
+\caption{Reservar cita: selección por tarjetas y resumen del turno con servicio, duración y precio. Reserva no confirmada.}\label{fig:23}
+\end{figure}
+La Figura~\ref{fig:23} permite revisar la coherencia de las tarjetas, el estado seleccionado y el resumen del turno. La lógica de reservas pertenece al alcance de Mesias; se incluye para documentar el marco de navegación y la consistencia de diseño entre roles.
+
+\subsubsection{Adaptación a pantalla móvil}
+\begin{center}
+\begin{minipage}[t]{.46\linewidth}\centering\includegraphics[height=8cm,keepaspectratio]{imagenes/fig24.png}\captionof{figure}{Inicio público en emulación móvil de 400 $\times$ 815 px: menú compacto y contenido en columna.}\label{fig:24}\end{minipage}\hfill
+\begin{minipage}[t]{.46\linewidth}\centering\includegraphics[height=8cm,keepaspectratio]{imagenes/fig25.png}\captionof{figure}{Ingreso en emulación móvil de 400 $\times$ 815 px: formulario y enlaces adaptados.}\label{fig:25}\end{minipage}\hfill
+\end{center}
+Se evidencia la reorganización de los elementos al ancho del dispositivo emulado. Se recomienda repetir la prueba en otros tamaños, navegadores y dispositivos reales.
+
+
+\subsection{Análisis de los resultados}
+\begin{resultado}
+La aplicación Django inicia sin incidencias de configuración y las pantallas de mi módulo se visualizan con la identidad visual definida. No se verificaron las funciones que dependen de servicios externos ni la suite completa de pruebas, y la revisión móvil se limitó a dos pantallas.
+\end{resultado}
+
+\section{Conclusiones}
+\begin{enumerate}[leftmargin=1.8em]
+\item Se mantuvo la identidad visual y la navegación por rol en la migración a Django, con evidencias de la aplicación en ejecución.
+\item Las 25 capturas sustentan la revisión visual de acceso, perfiles, sitio público, editor y adaptación móvil; no acreditan la lógica de negocio ni la integración con PostgreSQL.
+\item Se detectó una incidencia visual en Mis citas del cliente, que se coordinará con Mesias.
+\end{enumerate}
+
+\subsection*{Pendientes}
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item El prototipo Figma V3 fue importado y revisado en el avance anterior, con flujos público, administrador, barbero y cliente. Es una referencia visual de la versión en Flet; queda pendiente alinearlo con la implementación Django, incluida la disposición actual del editor. No se atribuyen al prototipo datos reales ni funcionalidad de producción.
+\item Validar el editor con imágenes reales en una base de pruebas, en coordinación con Barrionuevo.
+\item Ampliar la revisión responsive al resto de las pantallas.
+\item Añadir casos de mi módulo a las pruebas del equipo, con Marcillo.
+\item Publicar o confirmar la rama y su integración en GitHub. No compartir \texttt{.env}, credenciales, cadenas de conexión ni datos personales.
+\end{itemize}
+
+\clearpage
+\renewcommand{\refname}{Referencias bibliográficas}
+\addcontentsline{toc}{section}{Referencias bibliográficas}
+\begin{thebibliography}{9}
+\bibitem{asignacion}
+«Asignación y alcance por integrante», proyecto Barbershop (versión Django), sección 3.3 y reglas compartidas, diciembre de 2026.
+
+\bibitem{codigo}
+Código del proyecto \textit{Barbershop} (versión Django), archivo \texttt{Barbershop.zip}, 19 de diciembre de 2026.
+
+\bibitem{capturas}
+Veinticinco capturas de la aplicación en ejecución, 19 de diciembre de 2026.
+
+\bibitem{figma}
+Informe individual y prototipo Figma V3 del avance anterior, 18 de diciembre de 2026.
+\end{thebibliography}
+\end{document}
