@@ -1,5 +1,6 @@
 """Etiquetas de plantilla de la interfaz: íconos del sprite local (static/img/iconos.svg)."""
 from django import template
+from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.utils.html import format_html
 
@@ -33,7 +34,12 @@ def imagen(ruta):
         return static("barberos/sin_foto.png")
     if ruta.startswith(("http://", "https://")):
         return ruta
-    return static(ruta.lstrip("/"))
+    ruta = ruta.lstrip("/")
+    if ruta.startswith("static/"):
+        ruta = ruta[len("static/"):]
+    if ruta.startswith("storage-privado:") or (ruta.startswith("barberos/") and not finders.find(ruta)):
+        return static("barberos/sin_foto.png")
+    return static(ruta)
 
 
 @register.filter
