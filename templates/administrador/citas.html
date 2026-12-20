@@ -1,0 +1,58 @@
+{% extends "administrador/base_adm.html" %}
+{% load ui %}
+{% block titulo %}Citas generales{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><div class="encabezado__eyebrow">{{ eyebrow }}</div><h1>Citas generales</h1><p>Todas las citas de la barbería. Filtre por fecha, barbero y estado.</p></div>
+  <div class="encabezado__acciones"><div class="chips-filtro" style="margin:0">
+    <a class="chip{% if vista == 'lista' %} chip--activo{% endif %}" href="?g={{ grupo }}{% if barbero %}&b={{ barbero }}{% endif %}{% if fecha %}&fecha={{ fecha|date:'Y-m-d' }}{% endif %}">Lista</a>
+    <a class="chip{% if vista == 'tablero' %} chip--activo{% endif %}" href="?v=tablero&g={{ grupo }}{% if barbero %}&b={{ barbero }}{% endif %}{% if fecha %}&fecha={{ fecha|date:'Y-m-d' }}{% endif %}">Por barbero</a></div></div>
+</div>
+<section class="kpis">
+  {% include "componentes/_kpi.html" with titulo="Hoy" valor=k_hoy nota="citas del día" icono="calendario" %}
+  {% include "componentes/_kpi.html" with titulo="Por confirmar" valor=k_pend nota="pendientes" icono="reloj" %}
+  {% include "componentes/_kpi.html" with titulo="Confirmadas" valor=k_conf nota="en agenda o en curso" icono="agenda" %}
+  {% include "componentes/_kpi.html" with titulo="Completadas" valor=k_hechas nota=k_nota icono="ok" %}
+</section>
+<form method="get" class="barra">
+  <input type="hidden" name="g" value="{{ grupo }}">{% if vista == "tablero" %}<input type="hidden" name="v" value="tablero">{% endif %}
+  <div class="entrada">{% ico "calendario" 18 %}<input type="date" name="fecha" value="{{ fecha|date:'Y-m-d' }}" aria-label="Fecha" onchange="this.form.submit()"></div>
+  <div class="entrada entrada--select"><select name="b" aria-label="Barbero" onchange="this.form.submit()"><option value="">Todos los barberos</option>
+    {% for b in barberos %}<option value="{{ b.id }}"{% if b.id == barbero %} selected{% endif %}>{{ b.nombre }}</option>{% endfor %}</select></div>
+  <div class="entrada">{% ico "buscar" 18 %}<input type="search" name="q" value="{{ q }}" placeholder="Cliente o servicio" aria-label="Buscar"></div>
+  <button class="boton boton--contorno boton--chico">Filtrar</button>
+  {% if fecha or q or barbero or grupo != "todas" %}<a class="boton boton--contorno boton--chico" href="?{% if vista == 'tablero' %}v=tablero{% endif %}">Quitar filtros</a>{% endif %}
+</form>
+<div class="chips-filtro">
+  {% for k, nombre, n in chips %}<a class="chip{% if grupo == k %} chip--activo{% endif %}" href="?g={{ k }}{% if vista == 'tablero' %}&v=tablero{% endif %}{% if fecha %}&fecha={{ fecha|date:'Y-m-d' }}{% endif %}{% if barbero %}&b={{ barbero }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ nombre }}  {{ n }}</a>{% endfor %}
+</div>
+{% if vista == "tablero" %}
+<p class="sutil">Citas del {{ dia|date:"d/m/Y" }} por barbero.</p>
+<div class="tablero-citas">
+  {% for col in columnas %}
+  <section class="tarjeta"><div class="celda-persona"><span class="miniatura miniatura--foto"><img src="{{ col.barbero.foto|imagen }}" alt=""></span>
+    <div class="doble"><strong>{{ col.barbero.nombre }}</strong><span>{{ col.citas|length }} cita(s) · {{ dia|date:"d/m" }}</span></div></div>
+    {% for c in col.citas %}<div class="mini-cita"><div><b>{{ c.inicio|date:"H:i" }}</b><span class="insignia insignia--{{ c.estado }}">{{ c.estado_texto }}</span></div><strong>{{ c.cliente }}</strong><small>{{ c.servicio }}</small></div>
+    {% empty %}<p class="sutil">Sin citas en esta fecha.</p>{% endfor %}</section>
+  {% endfor %}
+</div>
+{% else %}
+<div class="tabla-caja"><div class="tabla-desplazable"><table class="tabla">
+  <thead><tr><th>Cliente</th><th>Servicio</th><th>Barbero</th><th>Fecha</th><th>Hora</th><th>Estado</th><th>Acciones</th></tr></thead>
+  <tbody>{% for c in citas %}
+    <tr>
+      <td><div class="celda-persona"><span class="avatar avatar--chico">{{ c.cliente|inicial }}</span><div class="doble"><strong>{{ c.cliente }}</strong><span>{{ c.telefono }}</span></div></div></td>
+      <td><div class="doble"><strong>{{ c.servicio }}</strong><span>{{ c.estilo_nombre }}{% if c.origen == "sin_cita" %} · sin cita{% endif %}</span></div></td>
+      <td><div class="celda-persona"><span class="miniatura miniatura--foto" style="width:30px;height:30px"><img src="{{ c.foto|imagen }}" alt=""></span>{{ c.barbero }}</div></td>
+      <td>{{ c.inicio|date:"d/m/Y" }}</td><td>{{ c.inicio|date:"H:i" }}</td>
+      <td><span class="insignia insignia--{{ c.estado }}">{{ c.estado_texto }}</span></td>
+      <td><div class="tabla__acciones">
+        {% if c.estado == "pendiente" %}<form method="post" action="{% url 'administrador:cita_accion' c.id 'confirmar' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="boton-icono" title="Confirmar" aria-label="Confirmar">{% ico "ok" 19 %}</button></form>{% endif %}
+        {% if c.abierta %}<button type="button" class="boton-icono boton-icono--peligro js-confirmar" title="Cancelar" aria-label="Cancelar" data-url="{% url 'administrador:cita_accion' c.id 'cancelar' %}" data-titulo="¿Cancelar la cita?" data-texto="Cita de {{ c.cliente }} el {{ c.inicio|date:'d/m H:i' }}. El horario quedará libre." data-boton="Cancelar cita">{% ico "calendario-x" 19 %}</button>{% endif %}
+        {% if not c.abierta %}<span class="sutil">—</span>{% endif %}</div></td>
+    </tr>{% endfor %}</tbody></table></div>
+  {% if not citas %}<div class="vacio">{% ico "bandeja" 30 %}<span>No hay citas con estos filtros.</span></div>{% endif %}
+  <div class="tabla-pie">{{ citas|length }} registro{{ citas|length|pluralize }}</div></div>
+{% endif %}
+{% include "componentes/_confirmar.html" %}
+{% endblock %}
