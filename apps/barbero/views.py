@@ -18,7 +18,7 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
 GRUPOS = [("todas", "Todas", None), ("pendiente", "Pendientes", {"pendiente"}), ("confirmada", "Confirmadas", {"confirmada"}),
           ("curso", "En curso", {"en_espera", "en_atencion"}), ("atendida", "Completadas", {"atendida"}),
           ("ausente", "Ausentes", {"ausente"}), ("cancelada", "Canceladas", {"cancelada"})]
-ACCIONES = {"vino": "Estado actualizado: llegada o inicio de la atención.", "no_vino": "Registrado: el cliente no se presentó.",
+ACCIONES = {"confirmar": "Cita confirmada.", "vino": "Estado actualizado: llegada o inicio de la atención.", "no_vino": "Registrado: el cliente no se presentó.",
             "cancelar": "Cita cancelada."}
 
 
@@ -51,7 +51,9 @@ def _monto(repo, c):
 
 
 def _decorar(citas, servicios, repo=None):
+    ahora = repo.ahora if repo else None
     for c in citas:
+        c["puede_confirmar"] = bool(ahora and c["estado"] == "pendiente" and c["inicio"] >= ahora and not c.get("retenida"))
         if repo and c["estado"] == "en_atencion":
             c["monto"] = _monto(repo, c)
         c["estado_texto"] = ESTADOS.get(c["estado"], c["estado"])

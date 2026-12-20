@@ -19,7 +19,7 @@
     <div class="persona"><span class="avatar">{{ c.cliente|inicial }}</span><div class="doble"><strong>{{ c.cliente }}</strong><span>{{ c.telefono }}</span></div></div>
     <p class="sutil">{{ c.servicio }}{% if c.estilo_nombre %} · {{ c.estilo_nombre }}{% endif %}</p>
     <div class="perforado"></div>
-    <div class="acciones-cita">{% include "componentes/_acciones_cita.html" with cancelar=True %}{% if c.estado == "atendida" or c.estado == "ausente" or c.estado == "cancelada" %}<span class="sutil">Asistencia registrada</span>{% endif %}</div>
+    <div class="acciones-cita">{% include "barbero/_confirmar_cita.html" %}{% include "componentes/_acciones_cita.html" with cancelar=True %}{% if c.estado == "atendida" or c.estado == "ausente" or c.estado == "cancelada" %}<span class="sutil">Asistencia registrada</span>{% endif %}</div>
   </article>
   {% endfor %}
 </div>

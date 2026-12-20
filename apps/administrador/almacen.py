@@ -120,9 +120,14 @@ def producto_guardar(request):
             raise ErrorNegocio("Elija un proveedor activo.")
         if cantidad > 0 and not prov:
             raise ErrorNegocio("Elija el proveedor de la compra inicial.")
+        costo_texto = (request.POST.get("costo") or "").strip()
+        if costo_texto and not prov:
+            raise ErrorNegocio("Elija un proveedor para guardar el costo de compra.")
+        if prov and not costo_texto:
+            raise ErrorNegocio("Ingrese el costo de compra del proveedor (0 si corresponde).")
         datos = dict(nombre=request.POST.get("nombre", ""), descripcion=request.POST.get("descripcion", ""), categoria=cat, cantidad=cantidad,
                      minimo=minimo, precio=decimal(request.POST.get("precio", "0"), "Precio de venta", 0, 99999),
-                     costo=decimal(request.POST.get("costo") or "0", "Costo de compra", 0, 99999), proveedor_id=prov)
+                     costo=decimal(costo_texto or "0", "Costo de compra", 0, 99999), proveedor_id=prov)
         repo.guardar_producto(datos, pid, request.usuario)
     return aplicar(request, hacer, "Producto guardado.", "/administrador/inventario/")
 

@@ -423,7 +423,8 @@ class RepositorioPostgres:
                cl.id_cliente, cl.id_usuario as cliente_usuario, uc.nombre as cliente, uc.telefono,
                c.id_barbero as barbero_id, ub.nombre as barbero, c.id_servicio as servicio_id, s.nombre as servicio, s.precio,
                ce.id_estilo as estilo, coalesce(e.nombre, '') as estilo_nombre,
-               p.id_pago, p.estado as pago_estado, p.monto, p.referencia, mp.nombre as metodo
+               p.id_pago, p.estado as pago_estado, p.monto, p.referencia, mp.nombre as metodo,
+               exists (select 1 from retenciones_horario rh where rh.id_cita = c.id_cita and rh.estado = 'activa') as retenida
         from citas c
         join clientes cl on cl.id_cliente = c.id_cliente join usuarios uc on uc.id_usuario = cl.id_usuario
         join barberos b on b.id_barbero = c.id_barbero join usuarios ub on ub.id_usuario = b.id_usuario
@@ -444,7 +445,7 @@ class RepositorioPostgres:
                     cliente_id=r["id_cliente"], cliente_usuario=r["cliente_usuario"], cliente=r["cliente"], telefono=r["telefono"],
                     barbero_id=r["barbero_id"], barbero=r["barbero"], servicio_id=r["servicio_id"], servicio=r["servicio"],
                     precio=_f(r["precio"]), estilo=r["estilo"], estilo_nombre=r["estilo_nombre"],
-                    estado_pago=estado_pago, pago_estado=r["pago_estado"], precio_cobrado=_f(r["monto"]) if r["pago_estado"] else None, id_pago=r["id_pago"],
+                    estado_pago=estado_pago, retenida=r["retenida"], pago_estado=r["pago_estado"], precio_cobrado=_f(r["monto"]) if r["pago_estado"] else None, id_pago=r["id_pago"],
                     metodo=NOMBRE_METODO.get(r["metodo"], r["metodo"]) if r["pago_estado"] else None,
                     transaccion=(r["referencia"] or f"PAG-{r['id_pago']:05d}") if r["id_pago"] else None,
                     modificable=r["estado"] in ("pendiente", "confirmada") and inicio - ahora >= timedelta(hours=demo.PLAZO_HORAS))
@@ -539,17 +540,24 @@ class RepositorioPostgres:
         return r
 
     def registrar_asistencia(self, cita_id, accion, usuario, metodo="Efectivo"):
-        """vino: llegada (en espera) → atender (en atención) → terminar (cobro y atendida); no_vino: ausente; cancelar."""
+        """Confirmar reservas propias; vino: llegada → atender → terminar; no_vino: ausente; cancelar."""
         exigir_rol(usuario, "barbero", "administrador")
         with self._tx(usuario) as c:
-            cita = c.execute("""select ci.estado, b.id_usuario from citas ci join barberos b on b.id_barbero = ci.id_barbero
-                                where ci.id_cita = %s""", (cita_id,)).fetchone()
+            cita = c.execute("""select ci.estado, b.id_usuario, ci.inicio >= now() as futura
+                                from citas ci join barberos b on b.id_barbero = ci.id_barbero
+                                where ci.id_cita = %s for update of ci""", (cita_id,)).fetchone()
             if not cita:
                 raise ErrorNegocio("La cita no existe.")
             if usuario["rol"] == "barbero" and cita["id_usuario"] != usuario["id"]:
                 raise ErrorNegocio("Solo puede registrar la asistencia de sus propias citas.")
             e = cita["estado"]
-            if accion == "no_vino":
+            if accion == "confirmar":
+                if e != "pendiente" or not cita["futura"]:
+                    raise ErrorNegocio("Solo puede confirmar citas pendientes que aún no han comenzado.")
+                if c.execute("select 1 from retenciones_horario where id_cita = %s and estado = 'activa'", (cita_id,)).fetchone():
+                    raise ErrorNegocio("La cita requiere completar el pago obligatorio antes de confirmarla.")
+                c.execute("call sp_cambiar_estado_cita(%s, 'confirmada', %s)", (cita_id, usuario["id"]))
+            elif accion == "no_vino":
                 c.execute("call sp_cambiar_estado_cita(%s, 'ausente', %s)", (cita_id, usuario["id"]))
             elif accion == "cancelar":
                 c.execute("call sp_cancelar_cita(%s, %s, %s)", (cita_id, usuario["id"], "Cancelada en el local"))

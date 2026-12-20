@@ -1,0 +1,7 @@
+{% load ui %}
+{% if c.puede_confirmar %}
+<form method="post" action="{% url 'barbero:registrar' c.id 'confirmar' %}" class="en-linea">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button class="boton boton--oscuro boton--chico">{% ico "ok" 16 %}Confirmar cita</button>
+</form>
+{% endif %}

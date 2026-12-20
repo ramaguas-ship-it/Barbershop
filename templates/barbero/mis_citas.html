@@ -33,7 +33,7 @@
         <td><div class="servicio-fila"><span class="servicio-fila__img"><img src="{{ c.imagen|imagen }}" alt="" loading="lazy"></span>
           <div class="doble"><strong>{{ c.servicio }}</strong><span>{{ c.estilo_nombre }}{% if c.origen == "sin_cita" %} · sin cita{% endif %}</span></div></div></td>
         <td><span class="insignia insignia--{{ c.estado }}">{{ c.estado_texto }}</span></td>
-        <td>{% if c.acciones %}<div class="tabla__acciones">{% include "componentes/_acciones_cita.html" %}</div>{% else %}<span class="sutil">—</span>{% endif %}</td>
+        <td>{% if c.puede_confirmar or c.acciones %}<div class="tabla__acciones">{% include "barbero/_confirmar_cita.html" %}{% if c.acciones %}{% include "componentes/_acciones_cita.html" %}{% endif %}</div>{% else %}<span class="sutil">—</span>{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>

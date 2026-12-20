@@ -284,9 +284,21 @@ def main():
     comprobar("Sin sesión el área del barbero redirige al ingreso", all(Client().get(u).status_code == 302 for u in ("/barbero/agenda/", "/barbero/buscar-clientes/?q=ab")))
     comprobar("Registrar una acción inventada se rechaza", "Acción no válida" in toasts(bw.post("/barbero/asistencia/1/borrar/", follow=True)))
     comprobar("Registrar asistencia de una cita inexistente se rechaza", "no existe" in toasts(bw.post("/barbero/asistencia/999999/vino/", follow=True)))
+    # Confirmación de cita futura propia: no se altera la asistencia ni el pago.
+    fecha_confirmar = manana + timedelta(days=1)
+    h_confirmar = repo.horarios_libres(bid, s1["id"], fecha_confirmar)[0]
+    id_confirmar = repo.reservar(cli["id"], bid, s1["id"], fecha_confirmar, h_confirmar)
+    ruta_confirmar = f"/barbero/asistencia/{id_confirmar}/confirmar/"
+    comprobar("Mis citas permite confirmar la reserva futura", ruta_confirmar in bw.get("/barbero/mis-citas/").content.decode())
+    comprobar("Confirmar exige POST y rechaza el rol cliente", bw.get(ruta_confirmar).status_code == 405 and web.post(ruta_confirmar).status_code == 403)
+    resp = bw.post(ruta_confirmar, {"next": "/barbero/mis-citas/"}, follow=True)
+    comprobar("El barbero confirma su propia cita en PostgreSQL", "Cita confirmada" in toasts(resp) and repo.cita(id_confirmar)["estado"] == "confirmada")
+    comprobar("Cliente ve la cita confirmada", "insignia--confirmada" in web.get("/cliente/mis-citas/").content.decode())
+    comprobar("No se confirma una cita ya confirmada", "pendientes" in toasts(bw.post(ruta_confirmar, follow=True)))
     ajena = next((c for c in repo.citas() if c["barbero_id"] != bid and c["estado"] in ("pendiente", "confirmada")), None)
     if ajena:
         comprobar("No se puede registrar la asistencia de la cita de otro barbero", "propias" in toasts(bw.post(f"/barbero/asistencia/{ajena['id']}/no_vino/", follow=True)))
+        comprobar("No se puede confirmar la cita de otro barbero", "propias" in toasts(bw.post(f"/barbero/asistencia/{ajena['id']}/confirmar/", follow=True)))
     resp = bw.post(f"/barbero/asistencia/{cid}/no_vino/", {"next": "//evil.com"})
     comprobar("El parámetro next no redirige fuera del área", resp.status_code == 302 and resp["Location"].startswith("/barbero/"))
     comprobar("Cobrar con un método inventado se rechaza", "Elija un método" in toasts(bw.post(f"/barbero/cobrar/{cid}/", {"metodo": "Moneda falsa"}, follow=True)))
@@ -409,6 +421,8 @@ def main():
     comprobar("Un producto con categoría inventada se rechaza", "categoría" in mensajes(adm.post("/administrador/inventario/guardar/", {"nombre": "Cera", "categoria": "zz", "precio": "5"}, follow=True)))
     comprobar("Un precio con 3 decimales se rechaza", "decimales" in mensajes(adm.post("/administrador/inventario/guardar/", {"nombre": "Cera", "categoria": "styling", "precio": "5.999"}, follow=True)))
     comprobar("Un stock inicial sin proveedor se rechaza", "proveedor" in mensajes(adm.post("/administrador/inventario/guardar/", {"nombre": "Cera", "categoria": "styling", "precio": "5", "cantidad": "4", "costo": "2"}, follow=True)))
+    comprobar("Un costo sin proveedor se rechaza aun con stock cero", "proveedor" in mensajes(adm.post("/administrador/inventario/guardar/", {"nombre": f"Sin proveedor {sfx}", "categoria": "styling", "precio": "5", "cantidad": "0", "costo": "1.25"}, follow=True)))
+    comprobar("El producto con costo sin proveedor no se creó", not any(p["nombre"] == f"Sin proveedor {sfx}" for p in repo.productos()))
     comprobar("Un ajuste de stock inventado se rechaza", "no válido" in mensajes(adm.post("/administrador/inventario/1/ajustar/", {"delta": "5"}, follow=True)))
     comprobar("Registrar proveedor y producto, luego ingreso y salida, deja el stock correcto",
               "guardado" in mensajes(adm.post("/administrador/proveedores/guardar/", {"empresa": f"Proveedor Web {sfx}", "ruc": f"17{sfx}00001", "estado": "activo", "correo": f"p{sfx}@prueba.ec"}, follow=True)))
@@ -417,6 +431,12 @@ def main():
               pv is not None and "guardado" in mensajes(adm.post("/administrador/inventario/guardar/", {"nombre": f"Cera Web {sfx}", "categoria": "styling", "precio": "5.50", "minimo": "3", "cantidad": "4", "costo": "2", "proveedor": pv["id"]}, follow=True)))
     pr = next((p for p in repo.productos() if p["nombre"] == f"Cera Web {sfx}"), None)
     if pr:
+        base_producto = {"id": pr["id"], "nombre": pr["nombre"], "categoria": "styling", "precio": "5.50", "minimo": "3", "proveedor": pv["id"]}
+        comprobar("El costo inicial del proveedor se conserva", pr["costo"] == 2.0)
+        comprobar("El proveedor requiere un costo explícito", "costo de compra" in mensajes(adm.post("/administrador/inventario/guardar/", dict(base_producto, costo=""), follow=True)))
+        resp = adm.post("/administrador/inventario/guardar/", dict(base_producto, costo="2.75"), follow=True)
+        comprobado = next(p for p in repo.productos() if p["id"] == pr["id"])
+        comprobar("El costo editado se guarda y se vuelve a consultar", "guardado" in mensajes(resp) and comprobado["costo"] == 2.75)
         adm.post(f"/administrador/inventario/{pr['id']}/ajustar/", {"delta": "-1"})
         adm.post(f"/administrador/inventario/{pr['id']}/ingreso/", {"cantidad": "3", "costo": "1,5", "proveedor": pv["id"]})
         comprobar("4 de stock inicial − 1 salida + 3 de ingreso = 6", next(p for p in repo.productos() if p["id"] == pr["id"])["cantidad"] == 6)
