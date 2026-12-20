@@ -161,9 +161,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 /* ---------- pantallas angostas ---------- */
 @media (max-width: 1100px) {
   .portada__titulo { font-size: 64px; }
-  .detalle { grid-template-columns: 1fr; gap: 30px; }
-}
-@media (max-width: 900px) {
+  .detalle { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .sitio-cab { padding: 0 16px; }
   .sitio-ingresar { display: none; }
   .sitio-menu { display: inline-flex; }
@@ -171,7 +169,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; }
   .sitio-nav.abierto { display: flex; }
   .sitio-nav a { padding: 12px 8px; }
   .sitio-nav__solo-movil { display: block; }
-  .portada { grid-template-columns: 1fr; }
+  .sitio-menu { flex: none; }
+  .sitio-nav { max-height: calc(100vh - 68px); overflow-y: auto; }
+}
+@media (max-width: 900px) {
+  .portada { grid-template-columns: minmax(0, 1fr); }
   .portada__texto { padding: 36px 20px 20px; }
   .portada__titulo { font-size: 50px; }
   .portada__visual { height: 340px; margin: 0 20px 56px; }
@@ -179,9 +181,49 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; }
   .beneficios, .estilos, .equipo, .nosotros, .contacto__cuerpo, .detalle { padding-left: 20px; padding-right: 20px; }
   .servicios { margin: 30px 10px 10px; padding: 36px 20px; }
   .titulo, .nosotros__texto .titulo { font-size: 40px; }
-  .nosotros__cuerpo { grid-template-columns: 1fr; }
+  .nosotros__cuerpo { grid-template-columns: minmax(0, 1fr); }
   .nosotros__foto { height: 300px; }
   .nosotros__texto { padding: 10px 0; }
   .detalle__titulo { font-size: 46px; }
+}
+/* Evitar que el ancho mínimo de tarjetas, botones o textos ensanche la página. */
+@media (max-width: 900px) {
+  .beneficios { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+  .servicios__rejilla { grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+  .estilos__rejilla { grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
+  .estilos__rejilla--chica { grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr)); }
+  .equipo__rejilla { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .contacto__datos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+  .portada__texto, .portada__visual, .detalle__info, .detalle__reserva,
+  .seccion-cab > *, .dato > div { min-width: 0; }
+  .portada__texto, .seccion-cab, .contacto__datos, .detalle, .barbero,
+  .estilo, .servicio-card { overflow-wrap: anywhere; }
+  .portada__turno { width: min(240px, calc(100% - 28px)); }
+  .portada__turno-etq { white-space: normal; }
+  .servicio-card__pie { flex-wrap: wrap; }
+  .portada__botones .boton, .estilos__lado .boton, .detalle .boton, .nosotros .boton {
+    max-width: 100%; min-height: 44px; height: auto; padding-top: 10px;
+    padding-bottom: 10px; white-space: normal; text-align: center;
+  }
+}
+@media (max-width: 560px) {
+  .sitio-cab { padding: 0 12px; gap: 8px; }
+  .sitio-cab .marca { min-width: 0; gap: 6px; }
+  .sitio-cab .marca__logo { flex: none; width: 32px; height: 32px; }
+  .sitio-cab .marca__nombre { font-size: 12px; letter-spacing: 1.2px; }
+  .sitio-cab .marca__sub { display: none; }
+  .sitio-cab__fin { flex: none; gap: 4px; }
+  .sitio-cab__fin .boton { padding: 0 10px; gap: 5px; font-size: 13px; }
+  .sitio-menu { width: 40px; height: 44px; padding: 0; }
+  .portada__cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .portada__cifras > div + div { padding-left: 0; border-left: 0; }
+  .portada__cifras strong { font-size: 26px; overflow-wrap: anywhere; }
+  .detalle__reserva { padding: 18px; }
+}
+@media (max-width: 360px) {
+  .sitio-cab__fin .boton .ico { display: none; }
+  .sitio-cab .marca__nombre { font-size: 11px; letter-spacing: 1px; }
+  .portada__titulo { font-size: 44px; }
+  .servicios { padding-left: 16px; padding-right: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .revela { opacity: 1; transform: none; transition: none; } }
