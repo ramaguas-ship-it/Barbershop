@@ -6,3 +6,11 @@ __pycache__/
 .venv/
 venv/
 *.log
+
+# Archivos subidos por los usuarios al probar (no son codigo)
+static/perfiles/*
+static/portada/*
+!static/perfiles/.gitkeep
+*.dump
+.env.*
+!.env.ejemplo
