@@ -1,0 +1,113 @@
+/* Estructura de página: barra superior, pestañas por área, talonario, contenido y pantalla de acceso. Solo CSS. */
+
+/* ---------- barra superior ---------- */
+.barra-sup { display: flex; align-items: center; gap: 18px; height: 64px; padding: 0 22px; background: var(--negro); color: var(--claro); }
+.marca { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+.marca__logo { display: grid; place-items: center; width: 38px; height: 38px; background: var(--cobre); color: var(--negro); border-radius: 13px 4px 13px 4px; }
+.marca__nombre { display: block; font-size: 14px; font-weight: 700; letter-spacing: 2.6px; color: var(--claro); line-height: 1.25; }
+.marca__sub { display: block; font-size: 8px; font-weight: 600; letter-spacing: 1.6px; color: var(--cobre); line-height: 1.25; }
+
+.areas { display: flex; gap: 2px; align-self: stretch; }
+.area { display: flex; align-items: center; gap: 8px; padding: 3px 12px 0; color: var(--claro2); text-decoration: none; font-weight: 500;
+        border-bottom: 3px solid transparent; transition: background .15s; }
+.area .ico { color: var(--claro3); }
+.area:hover { background: rgba(255,255,255,.04); }
+.area--activa { background: rgba(255,255,255,.063); color: var(--claro); font-weight: 600; border-bottom-color: var(--cobre); }
+.area--activa .ico { color: var(--cobre); }
+.area__aviso { padding: 1px 6px; border-radius: 8px; background: var(--cobre); color: var(--negro); font-size: 10px; font-weight: 700; }
+
+.barra-sup__fin { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.ir-a { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: transparent; color: var(--claro3); border: 1px solid var(--oscuro3);
+        border-radius: 10px 3px 10px 3px; font: 400 13px "Inter", sans-serif; cursor: pointer; }
+.ir-a:hover { border-color: var(--claro3); }
+.fecha-hoy { display: flex; align-items: center; gap: 6px; padding: 8px 10px; font-size: 13px; font-weight: 600; color: var(--claro2); }
+.fecha-hoy .ico { color: var(--cobre); }
+.cta { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; background: var(--cobre); color: var(--negro);
+       border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; }
+.cta:hover { background: var(--cobre-hover); }
+
+.usuario { position: relative; }
+.usuario > summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; }
+.usuario > summary::-webkit-details-marker { display: none; }
+.avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--cobre); color: var(--negro); font-size: 12px; font-weight: 700; }
+.usuario__txt strong { display: block; font-size: 13px; font-weight: 600; color: var(--claro); line-height: 1.2; }
+.usuario__txt span { display: block; font-size: 11px; color: var(--claro3); line-height: 1.2; }
+.usuario > summary > .ico { color: var(--claro3); }
+.usuario__menu { position: absolute; right: 0; top: calc(100% + 10px); min-width: 220px; padding: 6px; background: var(--blanco); color: var(--texto); z-index: 30;
+                 border-radius: 12px 4px 12px 4px; border: 1px solid var(--linea); box-shadow: 0 16px 40px rgba(24,26,23,.25); }
+.usuario__menu a, .usuario__menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; background: transparent;
+                                           border-radius: 8px; color: var(--texto); font: 500 14px "Inter", sans-serif; text-decoration: none; cursor: pointer; text-align: left; }
+.usuario__menu a:hover, .usuario__menu button:hover { background: var(--hover); }
+.usuario__menu hr { border: 0; border-top: 1px solid var(--linea); margin: 4px 0; }
+.usuario__menu form { margin: 0; }
+.solo-movil { display: none; }
+.menu-movil { display: none; align-items: center; justify-content: center; width: 38px; height: 38px; background: transparent; border: 0; color: var(--claro); cursor: pointer; }
+
+/* ---------- talonario ---------- */
+.talon { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 8px 22px; background: var(--blanco); border-bottom: 1px solid var(--linea); overflow-x: auto; }
+.talon__area { display: flex; align-items: center; gap: 8px; flex: none; font-size: 15px; font-weight: 700; }
+.talon__area .ico { color: var(--cobre-txt); }
+.talon__area::after { content: ""; width: 1px; height: 22px; background: var(--linea2); margin-left: 4px; }
+.talon__mods { display: flex; gap: 6px; }
+.modulo { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--linea); border-radius: 12px 4px 12px 4px; color: var(--texto);
+          font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: .15s; }
+.modulo .ico { color: var(--gris); }
+.modulo:hover { background: var(--hover); }
+.modulo--activo { background: var(--negro); border-color: var(--negro); color: var(--claro); font-weight: 600; }
+.modulo--activo .ico { color: var(--cobre); }
+.modulo--activo:hover { background: var(--negro); }
+
+/* ---------- contenido ---------- */
+.contenido { max-width: 1480px; margin: 0 auto; padding: 28px 32px 44px; }
+.encabezado { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.encabezado__eyebrow { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--cobre-txt); }
+.encabezado__eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--cobre); }
+.encabezado h1 { font-size: 40px; line-height: 1.1; margin: 4px 0; }
+.encabezado p { margin: 4px 0 0; color: var(--gris); }
+.encabezado__acciones { display: flex; gap: 10px; }
+.pagina { animation: aparecer .35s ease-out; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- pantalla de acceso ---------- */
+.acceso { display: grid; grid-template-columns: 5fr 6fr; min-height: 100vh; }
+.acceso__lado { display: flex; flex-direction: column; background: var(--negro); color: var(--claro); }
+.acceso__lado-cuerpo { display: flex; flex-direction: column; flex: 1; gap: 14px; padding: 48px 56px; }
+.acceso__lado .marca__sub { color: var(--cobre); }
+.acceso__etiqueta { margin-top: auto; font-size: 11px; font-weight: 600; letter-spacing: 1.8px; text-transform: uppercase; color: var(--cobre); }
+.acceso__titulo { font-family: "Instrument Serif", Georgia, serif; font-size: 66px; line-height: .98; margin: 0; font-weight: 400; color: var(--claro); }
+.acceso__titulo em { color: var(--cobre); }
+.acceso__texto { margin: 0; font-size: 15px; color: var(--claro3); max-width: 520px; }
+.acceso__roles { display: grid; gap: 14px; margin: 10px 0 auto; padding: 0; list-style: none; }
+.acceso__roles li { display: flex; gap: 12px; align-items: center; }
+.acceso__num { display: grid; place-items: center; width: 28px; height: 28px; background: var(--cobre); color: var(--negro); font-size: 13px; font-weight: 700; border-radius: 9px 3px 9px 3px; }
+.acceso__roles div strong { display: block; font-size: 14px; color: var(--claro); font-weight: 600; }
+.acceso__roles div span { display: block; font-size: 12px; color: var(--claro3); }
+.acceso__volver { color: var(--claro3); text-decoration: none; font-size: 14px; }
+.acceso__volver:hover { color: var(--claro); }
+.acceso__form { display: flex; align-items: center; justify-content: center; padding: 30px; background: var(--crema); }
+.acceso__ticket { width: 100%; max-width: 460px; }
+.pestanas { display: flex; margin-bottom: 18px; }
+.pestana { flex: 1; padding: 4px 0 12px; border-bottom: 1px solid var(--linea); font-size: 17px; font-weight: 500; color: var(--gris2); text-decoration: none; }
+.pestana--activa { border-bottom: 3px solid var(--cobre); color: var(--texto); font-weight: 700; }
+.form-pila { display: grid; gap: 16px; }
+.form-pila .texto { margin: 0; font-size: 14px; color: var(--gris); }
+.reglas { display: flex; gap: 14px; font-size: 12px; color: var(--gris); }
+.reglas .cumple { color: var(--ok-txt); }
+.fila-fin { display: flex; justify-content: flex-end; }
+.fila-enlaces { display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--gris); }
+
+/* ---------- adaptación a pantallas angostas ---------- */
+@media (max-width: 1180px) { .area span.area__txt { display: none; } .fecha-hoy, .usuario__txt, .ir-a span { display: none; } }
+@media (max-width: 860px) {
+  .areas, .talon__area { display: none; }
+  .menu-movil { display: inline-flex; }
+  .barra-sup { padding: 0 14px; }
+  .marca__sub { display: none; }
+  .contenido { padding: 22px 16px 40px; }
+  .encabezado h1 { font-size: 32px; }
+  .acceso { grid-template-columns: 1fr; }
+  .acceso__lado-cuerpo { padding: 28px 24px; }
+  .acceso__etiqueta { margin-top: 24px; }
+  .acceso__titulo { font-size: 48px; }
+  .acceso__roles { margin-bottom: 20px; }
+}

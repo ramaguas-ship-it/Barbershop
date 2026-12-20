@@ -1,0 +1,8 @@
+{% load ui %}{# Confirmación genérica: los botones .js-confirmar llevan data-url, data-titulo, data-texto y data-boton. #}
+<dialog class="modal" id="dialogo-confirmar" aria-labelledby="conf-titulo">
+  <form method="post" id="form-confirmar">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div class="modal__cab"><span class="caja-icono">{% ico "error" 20 %}</span><div><h2 id="conf-titulo"></h2><p id="conf-texto"></p></div></div>
+    <div class="modal__pie"><button type="button" class="boton boton--contorno" id="conf-cerrar">Volver</button>
+      <button type="submit" class="boton boton--peligro" id="conf-ok">Confirmar</button></div>
+  </form>
+</dialog>

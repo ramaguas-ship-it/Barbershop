@@ -1,0 +1,6 @@
+{% load ui %}<div class="barra navegador-fecha">
+  <a class="boton-icono" href="?fecha={{ anterior }}" aria-label="Día anterior">{% ico "flecha-izq" 19 %}</a>
+  <form method="get" class="entrada">{% ico "calendario" 18 %}<input type="date" name="fecha" value="{{ fecha|date:'Y-m-d' }}" onchange="this.form.submit()" aria-label="Fecha"></form>
+  <a class="boton-icono" href="?fecha={{ siguiente }}" aria-label="Día siguiente">{% ico "flecha" 19 %}</a>
+  {% if not es_hoy %}<a class="boton boton--contorno boton--chico" href="?">Hoy</a>{% endif %}
+</div>

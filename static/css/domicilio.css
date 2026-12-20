@@ -1,0 +1,23 @@
+.dom { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: 20px; align-items: start; }
+.dom__lista { display: flex; flex-direction: column; gap: 12px; }
+.dom-tarjeta { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 16px; background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--corte); }
+.dom-tarjeta--activa { border: 2px solid var(--cobre); padding: 15px; }
+.dom-tarjeta__enlace { position: absolute; inset: 0; border-radius: inherit; }
+.dom-tarjeta__cab { display: flex; align-items: center; gap: 12px; }
+.dom-tarjeta__cab > div { flex: 1; display: flex; flex-direction: column; }
+.dom-tarjeta__cab small, .dom-tarjeta > small { font-size: 12px; color: var(--gris); }
+.dom-tarjeta__ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px 4px 12px 4px; background: var(--hover); color: var(--cobre-txt); }
+.dom-tarjeta--activa .dom-tarjeta__ico { background: var(--cobre); color: var(--negro); }
+.dom-tarjeta > p { margin: 0; font-size: 14px; font-weight: 500; }
+.dom-tarjeta__acc { position: relative; z-index: 1; display: flex; align-items: center; gap: 4px; }
+.dom__form { display: flex; flex-direction: column; gap: 14px; padding: 22px; }
+.dom__previa { display: flex; align-items: center; gap: 12px; padding: 18px; background: var(--negro); color: var(--claro); border-radius: 14px 4px 14px 4px; }
+.dom__previa .ico { color: var(--cobre); flex: none; }
+.dom__previa b { display: block; font-size: 15px; } .dom__previa span { font-size: 12px; color: var(--claro3); }
+.dom__rejilla { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+.dom__c6 { grid-column: span 6; } .dom__c3 { grid-column: span 3; } .dom__c4 { grid-column: span 4; } .dom__c5 { grid-column: span 5; }
+.chip-radio input { position: absolute; opacity: 0; }
+.chip-radio span { display: inline-block; padding: 9px 16px; border: 1px solid var(--linea2); border-radius: 12px 4px 12px 4px; background: var(--blanco); font: 500 13px "Inter", sans-serif; cursor: pointer; }
+.chip-radio input:checked + span { background: var(--negro); border-color: var(--negro); color: var(--claro); font-weight: 600; }
+.chip-radio input:focus-visible + span { outline: 2px solid var(--cobre); outline-offset: 2px; }
+@media (max-width: 900px) { .dom { grid-template-columns: 1fr; } .dom__c3, .dom__c4, .dom__c5, .dom__c6 { grid-column: 1 / -1; } }

@@ -1,0 +1,56 @@
+{% extends "publico/base_sitio.html" %}
+{% load l10n %}
+{% load static ui %}
+{% block titulo %}{{ s.nombre }}{% endblock %}
+{% block sitio %}
+<main class="detalle">
+  <section class="detalle__info">
+    <nav class="migas" aria-label="Ruta"><a href="{% url 'publico:inicio' %}">Inicio</a><span>›</span><a href="{% url 'publico:inicio' %}#servicios">Servicios</a><span>›</span><strong>{{ s.nombre }}</strong></nav>
+    <div class="etiqueta">Servicio</div>
+    <h1 class="detalle__titulo">{{ s.nombre }}</h1>
+    <p class="detalle__texto">{{ s.descripcion }}</p>
+    <div class="detalle__datos">
+      <div class="ticket"><small>DURACIÓN</small><strong>{{ s.duracion_min }} min</strong></div>
+      <div class="ticket"><small>PRECIO</small><strong>{{ s.precio|dinero }}</strong></div>
+    </div>
+    {% if antes_despues %}
+    <div class="antes-despues">
+      <figure><img src="{{ antes_despues.0|imagen }}" alt="Antes"><figcaption>Antes</figcaption></figure>
+      <figure><img src="{{ antes_despues.1|imagen }}" alt="Después"><figcaption>Después</figcaption></figure>
+    </div>
+    {% else %}
+    <div class="detalle__imagen"><img src="{{ s.imagen|imagen }}" alt="{{ s.nombre }}"></div>
+    {% endif %}
+    <div><a class="boton boton--contorno" href="{% url 'publico:inicio' %}#servicios">{% ico "flecha-izq" 18 %}Ver todos los servicios</a></div>
+  </section>
+
+  <section class="tarjeta detalle__reserva" id="reserva" data-nombre="{{ s.nombre }}" data-duracion="{{ s.duracion_min }}" data-precio="{{ s.precio|unlocalize }}">
+    <div class="etiqueta">Tu reserva</div>
+    <h2 class="detalle__subtitulo">{{ s.nombre }}</h2>
+    {% if estilos %}
+      <p class="detalle__pregunta">Elige tu {{ nombre_categoria }} (opcional)</p>
+      <div class="estilos__rejilla estilos__rejilla--chica">
+        {% for e in estilos %}
+        <button type="button" class="estilo" data-id="{{ e.id }}" data-nombre="{{ e.nombre }}" data-precio="{{ e.precio_final|unlocalize }}" aria-pressed="false">
+          <span class="estilo__marca">{% ico "ok" 14 %}</span>
+          <span class="estilo__img"><img src="{{ e.imagen|imagen }}" alt="{{ e.nombre }}" loading="lazy"></span>
+          <span class="estilo__nombre">{{ e.nombre }}</span>
+          <span class="estilo__precio">{{ e.precio_final|dinero }}{% if e.especial %} · precio especial{% endif %}</span>
+        </button>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="sutil">Este servicio no requiere elegir estilo; el barbero lo adapta a tu rostro.</p>
+    {% endif %}
+    <hr class="perforado">
+    <div class="detalle__resumen" id="resumen">{{ s.nombre }} · {{ s.duracion_min }} min · {{ s.precio|dinero }}</div>
+    <form method="get" action="{% url 'publico:reservar' %}" class="form-pila">
+      <input type="hidden" name="servicio" value="{{ s.id }}">
+      <input type="hidden" name="estilo" id="campo-estilo" value="" disabled>
+      <button type="submit" class="boton boton--oscuro boton--ancho boton--grande">{% ico "flecha" 18 %}{% if mi_panel %}Continuar con la reserva{% else %}Ingresar para reservar{% endif %}</button>
+    </form>
+    {% if not mi_panel %}<p class="sutil">Necesitas una cuenta de cliente; tu selección se conserva al ingresar o registrarte.</p>{% endif %}
+  </section>
+</main>
+{% endblock %}
+{% block scripts_pagina %}<script src="{% static 'js/servicio.js' %}"></script>{% endblock %}

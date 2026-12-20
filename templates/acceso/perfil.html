@@ -1,0 +1,171 @@
+{% extends "panel/base_panel.html" %}
+{% load static ui %}
+{% block titulo %}Configuración y perfil{% endblock %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pagos.css' %}"><link rel="stylesheet" href="{% static 'css/perfil.css' %}">{% endblock %}
+{% block contenido %}
+{% include "componentes/_encabezado.html" with titulo="Configuración y perfil" sub=subtitulo %}
+{% with u=request.usuario %}
+<div class="perfil">
+  <aside class="ticket perfil__id">
+    <div class="perfil__foto">
+      {% if foto %}<img src="{{ foto|imagen }}" alt="Fotografía de {{ u.nombre }}">{% else %}<span class="avatar avatar--grande">{{ u.nombre|inicial }}</span>{% endif %}
+    </div>
+    <h2>{{ u.nombre }}</h2>
+    <p class="perfil__sub">{% if barbero %}{{ barbero.especialidad }}{% else %}{{ u.correo|default:"" }}{% endif %}</p>
+    <div class="perfil__rol"><span class="insignia insignia--reprogramada">{{ rol_texto }}</span></div>
+    <form method="post" enctype="multipart/form-data" class="perfil__subir">{% csrf_token %}
+      <input type="hidden" name="accion" value="foto">
+      <label class="boton boton--contorno boton--chico">{% ico "mas" 16 %}{% if foto %}Cambiar fotografía{% else %}Subir fotografía{% endif %}
+        <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" class="perfil__archivo" onchange="this.form.submit()"></label>
+    </form>
+    <p class="sutil">PNG, JPG o WEBP de hasta 2 MB. Se muestra en su panel{% if barbero %} y en las tarjetas que eligen los clientes{% endif %}.</p>
+    <div class="perforado"></div>
+    <div class="perfil__cifras">{% for t, v in cifras %}<div><b>{{ v }}</b><small>{{ t }}</small></div>{% endfor %}</div>
+    <div class="perforado"></div>
+    <ul class="perfil__datos">
+      <li>{% ico "correo" 16 %}{{ u.correo|default:"Sin correo" }}</li><li>{% ico "telefono" 16 %}{{ u.telefono }}</li>
+      <li>{% ico "calendario" 16 %}Cuenta creada el {{ u.creado_en|date:"d/m/Y" }}</li>
+    </ul>
+    <form method="post" action="{% url 'acceso:salir' %}">{% csrf_token %}<button type="submit" class="boton boton--peligro boton--ancho">{% ico "salir" 18 %}Cerrar sesión</button></form>
+  </aside>
+
+  <div class="perfil__cuerpo">
+    <nav class="tarjeta perfil__tabs chips-filtro" aria-label="Secciones del perfil">
+      {% for clave, nombre in secciones %}<a class="chip{% if clave == seccion %} chip--activo{% endif %}" href="?s={{ clave }}">{{ nombre }}</a>{% endfor %}
+    </nav>
+
+    {% if seccion == "datos" %}
+    <form method="post" class="tarjeta perfil__bloque" autocomplete="off">{% csrf_token %}<input type="hidden" name="accion" value="datos">
+      <header class="paso__cab"><span class="caja-icono">{% ico "usuario" 20 %}</span><div><h2>Información personal</h2><p>Nombre y teléfono de contacto.</p></div></header>
+      <div class="perfil__rejilla">
+        <div class="campo"><label for="pf-nombre">Nombre y apellido</label><div class="entrada"><input id="pf-nombre" name="nombre" value="{{ u.nombre }}" minlength="3" maxlength="100" required></div></div>
+        <div class="campo"><label for="pf-tel">Teléfono</label><div class="entrada"><input id="pf-tel" name="telefono" value="{{ u.telefono }}" inputmode="numeric" minlength="10" maxlength="10" pattern="[0-9]{10}" required></div></div>
+      </div>
+      <div class="paso__pie"><button class="boton boton--oscuro" type="submit">{% ico "ok" 18 %}Guardar cambios</button></div>
+    </form>
+    <section class="tarjeta perfil__bloque">
+      <header class="paso__cab"><span class="caja-icono">{% ico "escudo" 20 %}</span><div><h2>Datos de la cuenta</h2><p>Solo la administración puede cambiarlos.</p></div></header>
+      <div class="perfil__rejilla">
+        <div class="campo"><label>Correo de acceso</label><div class="entrada"><input value="{{ u.correo|default:'—' }}" disabled></div></div>
+        <div class="campo"><label>Rol</label><div class="entrada"><input value="{{ rol_texto }}" disabled></div></div>
+      </div>
+    </section>
+    {% if rol == "cliente" %}
+    <section class="tarjeta perfil__bloque">
+      <header class="paso__cab"><span class="caja-icono">{% ico "casa" 20 %}</span><div><h2>Domicilio principal</h2><p>Para atenciones a domicilio y comprobantes.</p></div>
+        <a class="boton boton--contorno boton--chico" style="margin-left:auto" href="{% url 'cliente:domicilio' %}">{% ico "pin" 16 %}Administrar</a></header>
+      <p class="perfil__linea">{% ico "pin" 16 %}{% if domicilio %}{{ domicilio.principal }} {{ domicilio.numero }}{% if domicilio.secundaria %} y {{ domicilio.secundaria }}{% endif %}, {{ domicilio.ciudad }}{% else %}Aún no registra un domicilio.{% endif %}</p>
+    </section>
+    {% endif %}
+
+    {% elif seccion == "preferencias" %}
+    <form method="post" class="perfil__bloque-doble">{% csrf_token %}<input type="hidden" name="accion" value="preferencias">
+      <section class="tarjeta perfil__bloque">
+        <header class="paso__cab"><span class="caja-icono">{% ico "megafono" 20 %}</span><div><h2>Recordatorios y avisos</h2></div></header>
+        <label class="interruptor"><span><b>Recordatorio de cita</b><small>Aviso 2 horas antes de su turno.</small></span><input type="checkbox" name="recordatorio" {% if prefs.recordatorio %}checked{% endif %}></label>
+        <label class="interruptor"><span><b>Confirmaciones por correo</b><small>Reserva, cambios y pagos.</small></span><input type="checkbox" name="correo" {% if prefs.correo %}checked{% endif %}></label>
+        <label class="interruptor"><span><b>Promociones</b><small>Descuentos y fechas especiales.</small></span><input type="checkbox" name="promociones" {% if prefs.promociones %}checked{% endif %}></label>
+      </section>
+      <section class="tarjeta perfil__bloque">
+        <header class="paso__cab"><span class="caja-icono">{% ico "estrella" 20 %}</span><div><h2>Barbero favorito</h2><p>Se preselecciona al reservar.</p></div></header>
+        <div class="reem-citas">
+          <label class="reem-cita"><input type="radio" name="barbero" value="" {% if not prefs.barbero %}checked{% endif %}><span><b>Sin favorito</b><small>Elegir al reservar</small></span></label>
+          {% for b in barberos %}
+          <label class="reem-cita"><input type="radio" name="barbero" value="{{ b.id }}" {% if prefs.barbero == b.id %}checked{% endif %}>
+            <span><img src="{{ b.foto|imagen }}" alt=""><b>{{ b.nombre }}</b><small>{{ b.especialidad }}</small></span></label>
+          {% endfor %}
+        </div>
+        <div class="paso__pie"><button class="boton boton--oscuro" type="submit">{% ico "ok" 18 %}Guardar preferencias</button></div>
+      </section>
+    </form>
+
+    {% elif seccion == "profesional" and barbero %}
+    <form method="post" class="tarjeta perfil__bloque">{% csrf_token %}<input type="hidden" name="accion" value="profesional">
+      <header class="paso__cab"><span class="caja-icono">{% ico "tijeras" 20 %}</span><div><h2>Perfil profesional</h2><p>Lo que ven los clientes en «Barberos y horarios».</p></div></header>
+      <div class="campo"><label for="pf-esp">Especialidad</label><div class="entrada"><input id="pf-esp" name="especialidad" value="{{ barbero.especialidad }}" maxlength="60" placeholder="Ej.: Degradados y barba"></div><span class="campo__ayuda">Aparece bajo su fotografía al reservar.</span></div>
+      <div class="campo"><label>Servicios de la barbería</label><div class="cat-horas">{% for n in servicios_nombres %}<span>{{ n }}</span>{% endfor %}</div><span class="campo__ayuda">Los define la administración.</span></div>
+      <div class="paso__pie"><button class="boton boton--oscuro" type="submit">{% ico "ok" 18 %}Guardar</button></div>
+    </form>
+
+    {% elif seccion == "caja" and barbero %}
+    {% if not caja %}
+    <form method="post" class="tarjeta perfil__bloque">{% csrf_token %}<input type="hidden" name="accion" value="abrir_caja">
+      <header class="paso__cab"><span class="caja-icono">{% ico "caja" 20 %}</span><div><h2>Mi caja del día</h2><p>Ábrala para cobrar en el local. Si cobra sin abrirla, se abre sola con saldo 0.</p></div></header>
+      <div class="campo"><label for="c-saldo">Saldo inicial en efectivo</label><div class="entrada"><input id="c-saldo" name="saldo" inputmode="decimal" maxlength="8" placeholder="0.00" value="0.00"></div></div>
+      <div class="paso__pie"><button class="boton boton--oscuro" type="submit">{% ico "ok" 18 %}Abrir caja</button></div>
+    </form>
+    {% else %}
+    <form method="post" class="tarjeta perfil__bloque">{% csrf_token %}<input type="hidden" name="accion" value="cerrar_caja">
+      <header class="paso__cab"><span class="caja-icono">{% ico "caja" 20 %}</span><div><h2>Mi caja del día</h2><p>Abierta el {{ caja.apertura|date:"d/m H:i" }} · saldo inicial {{ caja.saldo_inicial|dinero }}</p></div></header>
+      <p class="sutil">Cierre a ciegas: cuente el dinero por método y escríbalo; el sistema compara con lo esperado.</p>
+      {% for mid, nombre in caja.metodos %}
+      <div class="caja-fila"><b>{{ nombre }}</b>
+        <div class="entrada"><input name="m_{{ mid }}" inputmode="decimal" maxlength="9" placeholder="0.00" aria-label="Monto contado en {{ nombre }}"></div>
+        <div class="entrada"><input name="j_{{ mid }}" maxlength="300" placeholder="Justificación si hay diferencia" aria-label="Justificación {{ nombre }}"></div></div>
+      {% endfor %}
+      <div class="paso__pie"><button class="boton boton--oscuro" type="submit">{% ico "candado" 18 %}Cerrar caja</button></div>
+    </form>
+    {% endif %}
+
+    {% elif seccion == "horario" and barbero %}
+    <section class="tarjeta perfil__bloque">
+      <header class="paso__cab"><span class="caja-icono">{% ico "reloj" 20 %}</span><div><h2>Horario semanal</h2><p>Definido por la administración.</p></div></header>
+      {% for dia, fr in horario %}<div class="perfil__fila"><span>{{ dia }}</span><b>{{ fr }}</b></div>{% endfor %}
+    </section>
+    <form method="post" class="tarjeta perfil__bloque">{% csrf_token %}<input type="hidden" name="accion" value="pausa">
+      <header class="paso__cab"><span class="caja-icono">{% ico "rayo" 20 %}</span><div><h2>Disponibilidad</h2></div></header>
+      <label class="interruptor"><span><b>Recibir clientes sin cita</b><small>Si lo apaga, queda «en pausa» para atención sin cita.</small></span><input type="checkbox" name="recibe" {% if recibe %}checked{% endif %}></label>
+      <div class="paso__pie"><button class="boton boton--oscuro" type="submit">{% ico "ok" 18 %}Guardar</button></div>
+    </form>
+
+    {% elif seccion == "barberia" %}
+    <section class="tarjeta perfil__bloque">
+      <header class="paso__cab"><span class="caja-icono">{% ico "tienda" 20 %}</span><div><h2>Datos de la barbería</h2><p>Se editan en «Página pública».</p></div>
+        <a class="boton boton--contorno boton--chico" style="margin-left:auto" href="{% url 'administrador:pagina_publica' %}?t=aviso">{% ico "ajustes" 16 %}Editar</a></header>
+      <div class="dos-col">
+        <div class="perforado" style="padding:14px"><span class="sutil">TELÉFONO</span><strong>{{ contacto.telefono }}</strong></div>
+        <div class="perforado" style="padding:14px"><span class="sutil">HORARIO</span><strong>{{ contacto.horario }}</strong></div>
+        <div class="perforado" style="padding:14px"><span class="sutil">DIRECCIÓN</span><strong>{{ contacto.direccion }}, {{ contacto.ciudad }}</strong></div>
+        <div class="perforado" style="padding:14px"><span class="sutil">INSTAGRAM</span><strong>{{ contacto.instagram }}</strong></div>
+      </div>
+    </section>
+
+    {% elif seccion == "parametros" %}
+    <section class="tarjeta perfil__bloque">
+      <header class="paso__cab"><span class="caja-icono">{% ico "ajustes" 20 %}</span><div><h2>Parámetros del sistema</h2><p>Tolerancias, retenciones, bloqueos y horario por defecto. Cada cambio queda en auditoría.</p></div></header>
+      {% for prm in parametros %}
+      <form method="post" class="parametro-fila">{% csrf_token %}<input type="hidden" name="accion" value="parametro"><input type="hidden" name="clave" value="{{ prm.clave }}">
+        <div><strong>{{ prm.clave }}</strong><div class="sutil">{{ prm.descripcion }}</div></div>
+        <div class="entrada" style="width:140px"><input name="valor" maxlength="100" value="{{ prm.valor }}" aria-label="Valor de {{ prm.clave }}"></div>
+        <button class="boton boton--contorno">Guardar</button>
+      </form>
+      {% endfor %}
+    </section>
+
+    {% elif seccion == "avisos" %}
+    <form method="post" class="tarjeta perfil__bloque">{% csrf_token %}<input type="hidden" name="accion" value="avisos">
+      <header class="paso__cab"><span class="caja-icono">{% ico "megafono" 20 %}</span><div><h2>Notificaciones del sistema</h2></div></header>
+      {% for k, n, d, on in avisos %}<label class="interruptor"><span><b>{{ n }}</b><small>{{ d }}</small></span><input type="checkbox" name="{{ k }}" {% if on %}checked{% endif %}></label>{% endfor %}
+      <div class="paso__pie"><button class="boton boton--oscuro" type="submit">{% ico "ok" 18 %}Guardar</button></div>
+    </form>
+
+    {% elif seccion == "seguridad" %}
+    <form method="post" class="tarjeta perfil__bloque" autocomplete="off">{% csrf_token %}<input type="hidden" name="accion" value="clave">
+      <header class="paso__cab"><span class="caja-icono">{% ico "candado" 20 %}</span><div><h2>Contraseña</h2><p>Al menos 8 caracteres, con letras y números.</p></div></header>
+      <div class="perfil__rejilla perfil__rejilla--3">
+        <div class="campo"><label for="pf-actual">Contraseña actual</label><div class="entrada"><input id="pf-actual" type="password" name="actual" maxlength="128" autocomplete="current-password" required></div></div>
+        <div class="campo"><label for="pf-nueva">Nueva contraseña</label><div class="entrada"><input id="pf-nueva" type="password" name="nueva" minlength="8" maxlength="128" autocomplete="new-password" required></div></div>
+        <div class="campo"><label for="pf-rep">Repetir nueva</label><div class="entrada"><input id="pf-rep" type="password" name="repetir" minlength="8" maxlength="128" autocomplete="new-password" required></div></div>
+      </div>
+      <div class="paso__pie"><button class="boton boton--oscuro" type="submit">{% ico "ok" 18 %}Cambiar contraseña</button></div>
+    </form>
+    <section class="tarjeta perfil__bloque">
+      <header class="paso__cab"><span class="caja-icono">{% ico "escudo" 20 %}</span><div><h2>Sesión</h2></div></header>
+      <p class="perfil__linea">{% ico "reloj" 16 %}La sesión se cierra al cerrar el navegador o con «Cerrar sesión».</p>
+      <p class="perfil__linea">{% ico "usuario" 16 %}Sesión activa en este navegador.</p>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

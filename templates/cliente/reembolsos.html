@@ -1,0 +1,50 @@
+{% extends "panel/base_panel.html" %}
+{% load static ui l10n %}
+{% block titulo %}Reembolsos{% endblock %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pagos.css' %}">{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><div class="encabezado__eyebrow">{{ eyebrow }}</div><h1>Reembolsos</h1><p>Solicite la devolución de un pago y siga su estado.</p></div>
+  <div class="encabezado__acciones"><button type="button" class="boton" id="abrir-reembolso">{% ico "mas" 18 %}Solicitar reembolso</button></div>
+</div>
+<div class="reembolsos">
+  {% for r in reembolsos %}
+  <article class="tarjeta reembolso reembolso--{{ r.estado }}">
+    <div class="reembolso__cab"><span class="sutil">{{ r.fecha }}</span><span class="insignia reembolso__estado--{{ r.estado }}">{{ r.estado_texto }}</span></div>
+    <div class="reembolso__valor"><div class="doble"><strong>{{ r.servicio }}</strong><span>Pagado: {{ r.metodo }}</span></div><b>{{ r.valor|dinero }}</b></div>
+    <div class="reembolso__motivo">{% ico "info" 16 %}<span>{{ r.motivo }}</span></div>
+    {% if r.respuesta %}<p class="sutil">Respuesta: {{ r.respuesta }}</p>{% endif %}
+  </article>
+  {% empty %}
+  <div class="tarjeta vacio">{% ico "deshacer" 30 %}<span>No tiene solicitudes de reembolso.</span></div>
+  {% endfor %}
+</div>
+
+<dialog class="modal" id="dialogo-reembolso" aria-labelledby="reem-titulo">
+  <form method="post" id="form-reembolso">
+    {% csrf_token %}
+    <div class="modal__cab"><span class="caja-icono">{% ico "deshacer" 20 %}</span><div><h2 id="reem-titulo">Solicitar reembolso</h2></div></div>
+    <div class="modal__cuerpo">
+      {% if pagadas %}
+      <div class="campo"><label>Cita pagada</label>
+        <div class="reem-citas">
+          {% for c in pagadas %}
+          <label class="reem-cita"><input type="radio" name="cita" value="{{ c.id }}" required>
+            <span>{% if c.imagen %}<img src="{{ c.imagen|imagen }}" alt="">{% endif %}<b>{{ c.servicio }} · {{ c.precio_cobrado|dinero }}</b><small>{{ c.inicio|date:"d/m/Y" }}</small></span></label>
+          {% endfor %}
+        </div></div>
+      <div class="campo"><label for="reem-motivo">Motivo</label>
+        <div class="entrada entrada--select"><select id="reem-motivo" name="motivo" required>{% for m in motivos %}<option>{{ m }}</option>{% endfor %}</select></div></div>
+      <div class="campo"><label for="reem-detalle">Detalle breve (opcional)</label><div class="entrada"><input id="reem-detalle" name="detalle" maxlength="200" type="text"></div></div>
+      {% else %}
+      <p class="sutil">No tiene pagos registrados para solicitar un reembolso.</p>
+      {% endif %}
+    </div>
+    <div class="modal__pie"><button type="button" class="boton boton--contorno js-cerrar-dialogo">Cancelar</button>
+      {% if pagadas %}<button type="submit" class="boton boton--oscuro">Enviar solicitud</button>{% endif %}</div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts_pagina %}<script src="{% static 'js/pagos.js' %}"></script><script>
+  document.getElementById("abrir-reembolso").addEventListener("click", function () { document.getElementById("dialogo-reembolso").showModal(); });
+</script>{% endblock %}

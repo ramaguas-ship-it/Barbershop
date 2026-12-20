@@ -1,0 +1,11 @@
+{% extends "panel/base_panel.html" %}
+{% load ui %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+{% include "componentes/_encabezado.html" with titulo=titulo %}
+<div class="tarjeta vacio">
+  {% ico "reloj" 30 %}
+  <strong>Esta pantalla se está migrando a Django.</strong>
+  <span>Por ahora puede usar «Mis citas» del cliente, que ya está completa.</span>
+</div>
+{% endblock %}

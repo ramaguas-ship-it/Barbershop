@@ -1,0 +1,6 @@
+{% load ui %}{# Filtro por barbero: parámetros extra (ex_k, ex_n) y enlace base en "base". #}
+<div class="chips-filtro">
+  <a class="chip{% if f == 'todos' %} chip--activo{% endif %}" href="?b=todos&e={{ e }}">Todos</a>
+  <a class="chip{% if f == extra_k %} chip--activo{% endif %}" href="?b={{ extra_k }}&e={{ e }}">{{ extra_n }}</a>
+  {% for b in barberos %}<a class="chip{% if f == b.id|stringformat:'s' %} chip--activo{% endif %}" href="?b={{ b.id }}&e={{ e }}">{{ b.nombre }} · {{ b.n }}</a>{% endfor %}
+</div>

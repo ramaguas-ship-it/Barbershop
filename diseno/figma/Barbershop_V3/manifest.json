@@ -1,0 +1,15 @@
+{
+  "name": "Barbershop V3 · Avance integrado",
+  "id": "barbershop-avance-integrado-v3",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}

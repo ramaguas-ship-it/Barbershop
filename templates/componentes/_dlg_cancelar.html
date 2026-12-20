@@ -1,0 +1,8 @@
+{% load ui %}<dialog class="modal" id="dialogo-cancelar" aria-labelledby="dlg-titulo">
+  <form method="post" id="form-cancelar">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div class="modal__cab"><span class="caja-icono">{% ico "calendario-x" 20 %}</span>
+      <div><h2 id="dlg-titulo">¿Cancelar la cita?</h2><p>Use esta opción solo a pedido del cliente.</p></div></div>
+    <div class="modal__pie"><button type="button" class="boton boton--contorno" id="dlg-cerrar">Volver</button>
+      <button type="submit" class="boton boton--peligro">Cancelar cita</button></div>
+  </form>
+</dialog>

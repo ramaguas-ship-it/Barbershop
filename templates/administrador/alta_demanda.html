@@ -1,0 +1,53 @@
+{% extends "administrador/base_adm.html" %}
+{% load ui l10n %}
+{% block titulo %}Alta demanda{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><div class="encabezado__eyebrow">{{ eyebrow }}</div><h1>Alta demanda</h1><p>Fechas especiales con sus reglas: pago obligatorio, retención y máximo de citas.</p></div>
+  <div class="encabezado__acciones"><button type="button" class="boton boton--cobre js-abrir" data-dialogo="dlg-alta" data-valores='{"fecha":"{{ propuesta }}","motivo":"{{ motivos.0 }}","hora_inicio":"08:00","hora_fin":"18:00","pago":true,"retencion":"10","max_citas":"1"}'>{% ico "mas" 18 %}Nueva fecha</button></div>
+</div>
+<section class="kpis">
+  {% include "componentes/_kpi.html" with titulo="Fechas activas" valor=k_act nota="próximas" icono="agenda" %}
+  {% include "componentes/_kpi.html" with titulo="Próxima" valor=k_prox nota=k_motivo icono="calendario" %}
+  {% include "componentes/_kpi.html" with titulo="Con pago obligatorio" valor=k_pago nota="retienen el horario" icono="reloj" %}
+</section>
+<div class="dos-col" style="grid-template-columns:minmax(280px,1fr) 2fr;align-items:start">
+  <div class="tarjeta" style="padding:18px;display:grid;gap:8px">
+    <div style="display:flex;align-items:center;justify-content:space-between"><a class="boton-icono" href="?mes={{ ant }}" aria-label="Mes anterior">‹</a><strong>{{ mes_nombre }}</strong><a class="boton-icono" href="?mes={{ sig }}" aria-label="Mes siguiente">›</a></div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">
+      {% for d in "LMMJVSD" %}<span class="sutil"><b>{{ d }}</b></span>{% endfor %}
+      {% for sem in semanas %}{% for c in sem %}<span style="height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px 3px 10px 3px;{% if c.on %}background:var(--cobre);color:var(--negro);font-weight:700{% endif %}">{% if c.dia %}{{ c.dia }}{% endif %}</span>{% endfor %}{% endfor %}
+    </div>
+    <div class="sutil" style="display:flex;gap:8px;align-items:center"><span style="width:14px;height:14px;background:var(--cobre);border-radius:4px"></span>Alta demanda activa</div>
+  </div>
+  <div style="display:grid;gap:12px">
+  {% for r in fechas %}
+    <article class="tarjeta" style="padding:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <div class="fecha-tile{% if not r.activo %} fecha-tile--apagado{% endif %}"><strong>{{ r.fecha|date:"j" }}</strong><span>{{ r.fecha|date:"M"|upper }}</span></div>
+      <div style="flex:1;min-width:200px"><strong style="font-size:16px">{{ r.motivo }}</strong><div class="sutil">{{ r.fecha|date:"d/m/Y" }}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">{% for x in r.reglas %}<span class="chip">{{ x }}</span>{% endfor %}</div></div>
+      <div style="display:grid;gap:6px;justify-items:end"><span class="insignia insignia--{% if r.activo %}activo{% else %}inactivo{% endif %}">{% if r.activo %}Activa{% else %}Inactiva{% endif %}</span>
+        <button type="button" class="boton boton--contorno js-confirmar" data-url="{% url 'administrador:alta_alternar' r.id %}" data-titulo="¿{% if r.activo %}Desactivar{% else %}Activar{% endif %} esta fecha?" data-texto="{{ r.motivo }} · {{ r.fecha|date:'d/m/Y' }}" data-boton="Sí, cambiar">{% if r.activo %}Desactivar{% else %}Activar{% endif %}</button></div>
+    </article>
+  {% empty %}<div class="vacio">{% ico "bandeja" 30 %}<span>Aún no hay fechas de alta demanda.</span></div>{% endfor %}
+  </div>
+</div>
+
+<dialog class="modal modal--form modal--ancho" id="dlg-alta" aria-labelledby="alt-t">
+  <form method="post" action="{% url 'administrador:alta_guardar' %}" autocomplete="off">{% csrf_token %}
+    <div class="modal__cab"><span class="caja-icono">{% ico "agenda" 20 %}</span><div><h2 id="alt-t">Nueva fecha de alta demanda</h2><p>Las reglas se aplican al reservar ese día.</p></div></div>
+    <div class="form-grid">
+      <div class="campo"><label for="a-f">Fecha</label><div class="entrada"><input id="a-f" type="date" name="fecha" required></div></div>
+      <div class="campo"><label for="a-o">Otro motivo (opcional)</label><div class="entrada"><input id="a-o" name="otro" maxlength="100"></div></div>
+      <div class="campo campo--ancho"><label>Motivo</label><div class="campo__chips">{% for m in motivos %}<label><input type="radio" name="motivo" value="{{ m }}"{% if forloop.first %} checked{% endif %}><span>{{ m }}</span></label>{% endfor %}</div></div>
+      <div class="campo"><label for="a-h1">Desde</label><select id="a-h1" name="hora_inicio">{% for h in horas|slice:":-1" %}<option>{{ h }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="a-h2">Hasta</label><select id="a-h2" name="hora_fin">{% for h in horas|slice:"1:" %}<option>{{ h }}</option>{% endfor %}</select></div>
+      <div class="campo campo--ancho"><label class="interruptor"><input type="checkbox" name="pago" checked><span>Pago obligatorio para reservar (se retiene el horario)</span></label></div>
+      <div class="campo campo--ancho"><label>Tiempo para pagar el horario retenido</label><div class="campo__chips"><label><input type="radio" name="retencion" value="5"><span>5 min</span></label><label><input type="radio" name="retencion" value="10" checked><span>10 min</span></label><label><input type="radio" name="retencion" value="15"><span>15 min</span></label><label><input type="radio" name="retencion" value="30"><span>30 min</span></label></div></div>
+      <div class="campo campo--ancho"><label>Máximo de citas por cliente</label><div class="campo__chips"><label><input type="radio" name="max_citas" value="1" checked><span>1</span></label><label><input type="radio" name="max_citas" value="2"><span>2</span></label><label><input type="radio" name="max_citas" value="3"><span>3</span></label></div></div>
+    </div>
+    <div class="modal__pie"><button type="button" class="boton boton--contorno" data-cerrar>Cancelar</button><button class="boton boton--oscuro">{% ico "ok" 18 %}Guardar fecha</button></div>
+  </form>
+</dialog>
+{% include "componentes/_confirmar.html" %}
+{% endblock %}

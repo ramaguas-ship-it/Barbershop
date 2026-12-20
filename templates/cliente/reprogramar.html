@@ -1,0 +1,29 @@
+{% extends "panel/base_panel.html" %}
+{% load static ui %}
+{% block titulo %}Reprogramar cita{% endblock %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/reserva.css' %}">{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><div class="encabezado__eyebrow">{{ eyebrow }}</div><h1>Reprogramar cita</h1><p>Se mantiene el mismo barbero y servicio.</p></div>
+  <div class="encabezado__acciones"><a class="boton boton--contorno" href="{% url 'cliente:mis_citas' %}">{% ico "flecha-izq" 18 %}Volver</a></div>
+</div>
+<form method="post" id="form-reserva" class="reprogramar" autocomplete="off" data-url-horarios="{% url 'cliente:horarios' %}"
+      data-barbero="{{ cita.barbero_id }}" data-servicio="{{ cita.servicio_id }}" data-cita="{{ cita.id }}">
+  {% csrf_token %}
+  <input type="hidden" name="hora" id="f-hora" value="">
+  <aside class="ticket">
+    <div class="resumen__cab"><span>CITA ACTUAL</span></div>
+    <h2>{{ cita.servicio }}</h2>
+    <p class="sutil">{{ cita.inicio|date:"d/m/Y · H:i" }}<br>con {{ cita.barbero }}</p>
+  </aside>
+  <section class="tarjeta paso">
+    <header class="paso__cab"><span class="caja-icono">{% ico "calendario-editar" 20 %}</span><div><h2>Nueva fecha y horario</h2></div></header>
+    <div class="campo campo--fecha"><label for="f-fecha">Fecha</label>
+      <div class="entrada">{% ico "calendario" 18 %}<input type="date" id="f-fecha" name="fecha" value="{{ fecha_inicial }}" min="{{ hoy }}" required></div></div>
+    <div class="aviso aviso--margen" id="aviso-horas" role="status">{% ico "info" 18 %}<span>Buscando horarios…</span></div>
+    <div class="horas" id="horas" role="radiogroup" aria-label="Horarios libres"></div>
+    <div class="paso__pie"><button type="submit" class="boton" id="b-confirmar" disabled>{% ico "ok" 18 %}Confirmar cambio</button></div>
+  </section>
+</form>
+{% endblock %}
+{% block scripts_pagina %}<script src="{% static 'js/reservar.js' %}"></script>{% endblock %}

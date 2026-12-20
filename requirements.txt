@@ -1,0 +1,6 @@
+Django>=5.2,<7
+whitenoise==6.*
+gunicorn==23.*; sys_platform != "win32"
+# Controlador de PostgreSQL que exige el motor de Django (django.db.backends.postgresql).
+# El código del proyecto no lo importa: toda la conexión se configura en settings.py.
+psycopg[binary,pool]>=3.2
