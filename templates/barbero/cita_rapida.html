@@ -1,0 +1,63 @@
+{% extends "panel/base_panel.html" %}
+{% load static ui l10n %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pagos.css' %}"><link rel="stylesheet" href="{% static 'css/reserva.css' %}"><link rel="stylesheet" href="{% static 'css/barbero.css' %}">{% endblock %}
+{% block scripts_pagina %}<script src="{% static 'js/barbero.js' %}"></script>{% endblock %}
+{% block titulo %}Cita rápida{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><div class="encabezado__eyebrow">{{ eyebrow }}</div><h1>Cita rápida</h1><p>Opción B · registro rápido por el barbero. Usted atiende; no asigna a otros barberos.</p></div>
+  <div class="encabezado__acciones"><a class="boton boton--contorno" href="{% url 'publico:sin_cita' %}">{% ico "tienda" 18 %}Ver opción A (pantalla del cliente)</a></div>
+</div>
+{% include "barbero/_estado.html" %}
+{% with e=estado_barbero %}
+{% if e.estado == "ocupado" %}
+<section class="tarjeta paso"><header class="paso__cab"><span class="caja-icono">{% ico "tijeras" 20 %}</span><div><h2>Atención en curso</h2><p>Termine esta atención para recibir a otro cliente.</p></div></header>
+  <div class="cobro-monto"><div class="persona"><span class="avatar">{{ e.info.cliente|inicial }}</span><div class="doble"><strong>{{ e.info.cliente }}</strong><span>{{ e.info.telefono }}</span></div></div>
+    <div class="doble"><strong>{{ e.info.servicio }}</strong><span>Desde {{ e.info.inicio|date:"H:i" }} · hasta {{ e.info.fin|date:"H:i" }}</span></div></div>
+  <div class="paso__pie"><button type="button" class="boton boton--oscuro js-cobrar" data-url="{% url 'barbero:cobrar' e.info.id %}" data-monto="{{ e.info.monto|unlocalize }}"
+     data-servicio="{{ e.info.servicio }}" data-cliente="{{ e.info.cliente }}" data-pagada="{% if e.info.pago_estado == 'aprobado' %}1{% endif %}">{% ico "recibo" 18 %}Terminar y cobrar</button></div>
+</section>
+{% elif e.estado == "pausa" %}
+<div class="vacio">{% ico "pausa" 30 %}<span>Está en pausa. Pulse «Estoy disponible» para recibir clientes sin cita.</span></div>
+{% else %}
+<form method="post" class="dos-col rapida" id="form-rapida" autocomplete="off" data-url-buscar="{% url 'barbero:buscar_clientes' %}" data-ahora="{{ ahora|date:'H:i' }}" data-barbero="{{ barbero.nombre }}">
+  {% csrf_token %}
+  <input type="hidden" name="cliente" id="f-cliente"><input type="hidden" name="servicio" id="f-servicio">
+  <section class="tarjeta paso">
+    <header class="paso__cab"><span class="caja-icono">{% ico "usuario" 20 %}</span><div><h2>1 · Cliente</h2><p>Busque por nombre o teléfono, o regístrelo con dos datos.</p></div></header>
+    <div class="fila-busca"><div class="entrada">{% ico "buscar" 18 %}<input type="search" id="buscar-cliente" placeholder="Nombre o teléfono del cliente" aria-label="Buscar cliente"></div>
+      <button type="button" class="boton boton--contorno" id="b-nuevo">{% ico "usuario-mas" 18 %}Cliente nuevo</button></div>
+    <div class="resultados" id="resultados"></div>
+    <div class="campos-nuevo" id="caja-nuevo" hidden>
+      <div class="campo"><label for="n-nombre">Nombre y apellido</label><div class="entrada"><input id="n-nombre" name="nombre" maxlength="60" placeholder="Nombre y apellido"></div></div>
+      <div class="campo"><label for="n-tel">Teléfono (10 dígitos)</label><div class="entrada"><input id="n-tel" name="telefono" maxlength="10" inputmode="numeric" placeholder="09XXXXXXXX"></div></div>
+    </div>
+    <header class="paso__cab"><span class="caja-icono">{% ico "tijeras" 20 %}</span><div><h2>2 · Servicio que va a realizar</h2>
+      <p>{% if libres != None %}Solo los que caben en sus {{ libres }} min libres.{% else %}Libre el resto de la jornada.{% endif %}</p></div></header>
+    <div class="opciones opciones--chicas" id="op-servicios">
+      {% for s in servicios %}
+      <button type="button" class="opcion" data-id="{{ s.id }}" data-nombre="{{ s.nombre }}" data-duracion="{{ s.duracion_min }}" data-precio="{{ s.precio|unlocalize }}" data-texto="{{ s.precio|dinero }}" aria-pressed="false" {% if not s.cabe %}disabled{% endif %}>
+        <span class="opcion__img"><img src="{{ s.imagen|imagen }}" alt="" loading="lazy"></span>
+        <span class="opcion__nombre">{{ s.nombre }}</span>
+        <span class="opcion__sub">{% if s.cabe %}{{ s.duracion_min }} min · {{ s.precio|dinero }}{% else %}Requiere {{ s.duracion_min }} min{% endif %}</span>
+        <span class="opcion__marca">{% ico "ok" 14 %}</span>
+      </button>{% endfor %}
+    </div>
+  </section>
+  <aside class="lateral"><section class="ticket resumen">
+    <div class="resumen__cab"><span>RESUMEN DE LA ATENCIÓN</span></div>
+    <dl class="resumen__lista"><div><dt>Barbero</dt><dd>{{ barbero.nombre }}</dd></div><div><dt>Cliente</dt><dd id="r-cliente">—</dd></div><div><dt>Servicio</dt><dd id="r-servicio">—</dd></div>
+      <div><dt>Inicio</dt><dd>{{ ahora|date:"H:i" }} (ahora)</dd></div><div><dt>Termina</dt><dd id="r-fin">—</dd></div></dl>
+    <div class="perforado"></div>
+    <div class="resumen__total"><span>Precio</span><b id="r-total">—</b></div>
+    <button class="boton boton--cobre boton--ancho boton--grande" id="b-guardar" disabled>{% ico "rayo" 18 %}Registrar y empezar</button>
+  </section></aside>
+</form>
+{% endif %}{% endwith %}
+<h2 class="grupo">Mis atenciones sin cita de hoy</h2>
+<div class="tabla-caja"><div class="tabla-desplazable"><table class="tabla">
+  <thead><tr><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Precio</th><th>Estado</th></tr></thead>
+  <tbody>{% for c in hoy %}<tr><td>{{ c.inicio|date:"H:i" }}</td><td>{{ c.cliente }}</td><td>{{ c.servicio }}</td><td>{{ c.precio_cobrado|default:c.precio|dinero }}</td><td><span class="insignia insignia--{{ c.estado }}">{{ c.estado_texto }}</span></td></tr>{% endfor %}</tbody>
+</table></div>{% if not hoy %}<div class="vacio"><span>Aún no registra atenciones sin cita hoy.</span></div>{% endif %}</div>
+{% include "componentes/_cobro.html" %}
+{% endblock %}

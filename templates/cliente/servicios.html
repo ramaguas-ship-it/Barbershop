@@ -1,0 +1,21 @@
+{% extends "panel/base_panel.html" %}
+{% load static ui %}
+{% block titulo %}Catálogo de servicios{% endblock %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/catalogo.css' %}">{% endblock %}
+{% block contenido %}
+{% include "componentes/_encabezado.html" with titulo="Catálogo de servicios" sub="Conozca cada servicio, su duración y su precio antes de reservar." %}
+<div class="catalogo catalogo--servicios">
+  {% for s in servicios %}
+  <article class="tarjeta tarjeta--hover cat-tarjeta">
+    <div class="cat-img"><img src="{{ s.imagen|imagen }}" alt="" loading="lazy"></div>
+    <div class="cat-fila"><h3>{{ s.nombre }}</h3><strong>{{ s.precio|dinero }}</strong></div>
+    <div class="cat-dur">{% ico "reloj" 15 %}{{ s.duracion_min }} min</div>
+    <p>{{ s.descripcion }}</p>
+    <div class="cat-botones">
+      <a class="boton boton--contorno" href="{% url 'publico:servicio' s.id %}">Ver detalle</a>
+      <a class="boton" href="{% url 'publico:reservar' %}?servicio={{ s.id }}">Reservar{% ico "flecha" 18 %}</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

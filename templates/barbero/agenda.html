@@ -1,0 +1,45 @@
+{% extends "panel/base_panel.html" %}
+{% load static ui l10n %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pagos.css' %}"><link rel="stylesheet" href="{% static 'css/reserva.css' %}"><link rel="stylesheet" href="{% static 'css/barbero.css' %}">{% endblock %}
+{% block scripts_pagina %}<script src="{% static 'js/barbero.js' %}"></script>{% endblock %}
+{% block titulo %}Mi agenda{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><div class="encabezado__eyebrow">{{ eyebrow }}</div><h1>Mi agenda</h1><p>Su jornada, sus horarios de trabajo y el estado de sus atenciones.</p></div>
+  <div class="encabezado__acciones"><a class="boton boton--oscuro" href="{% url 'barbero:asistencia' %}">{% ico "usuario-ok" 18 %}Registrar asistencia</a></div>
+</div>
+<section class="kpis">
+  {% include "componentes/_kpi.html" with titulo="Citas del día" valor=kpi_total nota=fecha|date:"d/m/Y" icono="agenda" %}
+  {% include "componentes/_kpi.html" with titulo="Por atender" valor=kpi_pend nota="en cola" icono="reloj" %}
+  {% include "componentes/_kpi.html" with titulo="En atención" valor=kpi_curso nota="ahora mismo" icono="tijeras" %}
+  {% include "componentes/_kpi.html" with titulo="Completadas" valor=kpi_hechas nota=kpi_aus|stringformat:"s"|add:" ausentes" icono="ok" %}
+</section>
+{% include "componentes/_nav_fecha.html" %}
+<div class="dos-col">
+  <section class="tarjeta jornada">
+    <header class="paso__cab"><span class="caja-icono">{% ico "linea-tiempo" 20 %}</span><div><h2>Jornada</h2><p>Franjas de 30 minutos, de {{ h_ini }} a {{ h_fin }}.</p></div></header>
+    {% for f in filas %}
+    <div class="franja">
+      <span class="franja__hora">{{ f.hora|date:"H:i" }}</span>
+      {% if f.cita %}
+      <div class="bloque bloque--{{ f.cita.estado }}" style="--alto: {{ f.alto }};">
+        <div><strong>{{ f.cita.cliente }}</strong><span>{{ f.cita.servicio }} · {{ f.cita.inicio|date:"H:i" }}–{{ f.cita.fin|date:"H:i" }}</span></div>
+        <span class="insignia insignia--{{ f.cita.estado }}">{{ f.cita.estado_texto }}</span>
+      </div>
+      {% else %}<div class="libre">Libre</div>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  <aside class="lateral">
+    {% include "barbero/_estado.html" %}
+    <section class="tarjeta"><header class="paso__cab"><span class="caja-icono">{% ico "reloj" 20 %}</span><div><h2>Mi horario de trabajo</h2><p>Definido por la administración</p></div></header>
+      <ul class="horario">{% for dia, franja in horario %}<li><span>{{ dia }}</span><b{% if franja == "Descanso" %} class="sutil"{% endif %}>{{ franja }}</b></li>{% endfor %}</ul></section>
+    <section class="tarjeta"><header class="paso__cab"><span class="caja-icono">{% ico "rayo" 20 %}</span><div><h2>Accesos rápidos</h2></div></header>
+      <div class="accesos">
+        <a class="boton boton--contorno boton--ancho" href="{% url 'barbero:cita_rapida' %}">{% ico "rayo" 18 %}Cita rápida</a>
+        <a class="boton boton--contorno boton--ancho" href="{% url 'barbero:mis_clientes' %}">{% ico "usuarios" 18 %}Mis clientes</a>
+        <a class="boton boton--contorno boton--ancho" href="{% url 'barbero:historial' %}">{% ico "historial" 18 %}Historial de atenciones</a>
+      </div></section>
+  </aside>
+</div>
+{% endblock %}

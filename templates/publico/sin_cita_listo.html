@@ -1,0 +1,22 @@
+{% extends "publico/base_sitio.html" %}
+{% load static ui %}
+{% block titulo %}Tu turno{% endblock %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/reserva.css' %}">{% endblock %}
+{% block sitio %}
+<main class="kiosco kiosco--listo">
+  <span class="kiosco__ok">{% ico "ok" 44 %}</span>
+  <h1 class="titulo">¡Listo, <em>{{ primer_nombre }}!</em></h1>
+  <div class="ticket kiosco__ticket">
+    <div class="resumen__cab"><span>TU TURNO</span></div>
+    <div class="kiosco__codigo">{{ codigo }}</div>
+    <div class="kiosco__barbero">
+      {% if b %}<img src="{{ b.foto|imagen }}" alt="">{% endif %}
+      <div><strong>{{ c.barbero }}</strong><span>Hoy a las {{ c.inicio|date:"H:i" }}</span></div>
+    </div>
+    <div class="perforado"></div>
+    <div class="kiosco__linea"><span>{{ c.servicio }}</span><strong>{{ c.precio|dinero }}</strong></div>
+  </div>
+  <p class="sutil kiosco__nota">Toma asiento: te llamaremos por tu nombre.</p>
+  <a class="boton boton--oscuro boton--grande" href="{% url 'publico:sin_cita' %}">{% ico "reiniciar" 18 %}Nueva atención</a>
+</main>
+{% endblock %}
