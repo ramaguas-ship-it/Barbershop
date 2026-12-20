@@ -1,0 +1,4 @@
+{% extends "panel/base_panel.html" %}
+{% load static ui l10n %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pagos.css' %}"><link rel="stylesheet" href="{% static 'css/reserva.css' %}"><link rel="stylesheet" href="{% static 'css/barbero.css' %}"><link rel="stylesheet" href="{% static 'css/perfil.css' %}"><link rel="stylesheet" href="{% static 'css/admin.css' %}">{% endblock %}
+{% block scripts_pagina %}<script src="{% static 'js/admin.js' %}"></script><script src="{% static 'js/barbero.js' %}"></script>{% block js_extra %}{% endblock %}{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "administrador/base_adm.html" %}
+{% load ui l10n %}
+{% block titulo %}Cobros y caja{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><div class="encabezado__eyebrow">{{ eyebrow }}</div><h1>Cobros y caja</h1><p>Recaudación de la barbería. Acceso exclusivo del personal autorizado.</p></div></div>
+<section class="kpis">
+  {% include "componentes/_kpi.html" with titulo="Total recaudado" valor=k_total|dinero nota="en el período" icono="caja" %}
+  {% include "componentes/_kpi.html" with titulo="Cobros realizados" valor=k_n nota="transacciones" icono="recibo" %}
+  {% include "componentes/_kpi.html" with titulo="Pagos pendientes" valor=k_pend nota=k_nota_pend icono="reloj" %}
+  {% include "componentes/_kpi.html" with titulo="Ticket promedio" valor=k_ticket|dinero nota="por atención" icono="tendencia" %}
+</section>
+<div class="resumen-caja">
+  <section class="tarjeta resumen-caja__barras"><h3>Resumen de ingresos</h3><p class="sutil">Últimos 7 días: {{ k_semana|dinero }}</p>
+    <div class="barras">{% for b in barras %}<div class="barras__col"><span class="sutil">{% if b.valor %}{{ b.valor|dinero }}{% else %}—{% endif %}</span><i class="{% if b.hoy %}barras__hoy{% endif %}" style="height:{{ b.alto }}px"></i><span class="sutil">{{ b.dia }}</span></div>{% endfor %}</div></section>
+  <section class="tarjeta"><h3>Métodos de pago</h3><p class="sutil">Distribución de lo recaudado</p>
+    {% for m in por_metodo %}<div class="metodo-fila"><div><strong>{{ m.nombre }}</strong><span>{{ m.valor|dinero }} · {{ m.pct }}%</span></div><div class="progreso"><i style="width:{{ m.pct }}%"></i></div></div>{% endfor %}</section>
+  <section class="ticket caja-general"><span class="encabezado__eyebrow">CAJA GENERAL</span>
+    <span class="insignia insignia--{% if caja.estado == 'abierta' %}activo{% else %}inactivo{% endif %}">{% if caja.estado == 'abierta' %}Abierta{% else %}Cerrada{% endif %}</span>
+    <strong class="caja-general__monto">{{ caja.esperado|dinero }}</strong><span class="sutil">saldo esperado según su libro</span>
+    <div class="metodo-fila"><span>Apertura</span><strong>{{ caja.apertura|dinero }} · {{ caja.abierta_a }}</strong></div>
+    <div class="metodo-fila"><span>Responsable</span><strong>{{ caja.responsable }}</strong></div>
+    {% if caja.estado == 'abierta' %}<p class="sutil">Recibe los pagos en línea. Su cierre no está disponible en esta versión de la base.</p>
+    {% else %}<form method="post" action="{% url 'administrador:abrir_caja' %}">{% csrf_token %}<button class="boton boton--oscuro">{% ico "candado" 18 %}Abrir caja general</button></form>{% endif %}</section>
+</div>
+<div class="barra">
+  <div class="chips-filtro" style="margin:0">
+    <a class="chip{% if pestana == 'historial' %} chip--activo{% endif %}" href="?t=historial">Historial de transacciones  {{ k_n }}</a>
+    <a class="chip{% if pestana == 'pendientes' %} chip--activo{% endif %}" href="?t=pendientes">Pagos pendientes  {{ k_pend }}</a>
+    <a class="chip{% if pestana == 'arqueos' %} chip--activo{% endif %}" href="?t=arqueos">Arqueos por revisar  {{ arqueos|length }}</a></div>
+  <form method="get" class="barra__form"><input type="hidden" name="t" value="{{ pestana }}">
+    <div class="entrada entrada--select"><select name="m" onchange="this.form.submit()" aria-label="Método"><option value="todos">Todos los métodos</option>{% for x in metodos %}<option{% if m == x %} selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+    <div class="entrada">{% ico "buscar" 18 %}<input type="search" name="q" value="{{ q }}" placeholder="Cliente, barbero o servicio" aria-label="Buscar"></div></form>
+</div>
+<div class="tabla-caja"><div class="tabla-desplazable"><table class="tabla">
+{% if pestana == "historial" %}
+  <thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Barbero</th><th>Método</th><th>Importe</th></tr></thead>
+  <tbody>{% for c in historial %}<tr><td>{{ c.inicio|date:"d/m/Y H:i" }}</td><td>{{ c.cliente }}</td><td>{{ c.servicio }}</td><td>{{ c.barbero }}</td><td>{{ c.metodo|default:"—" }}</td><td><strong>{{ c.precio_cobrado|dinero }}</strong></td></tr>{% empty %}<tr><td colspan="6" class="sutil">Sin transacciones con este filtro.</td></tr>{% endfor %}</tbody>
+{% elif pestana == "arqueos" %}
+  <thead><tr><th>Fecha</th><th>Cajero</th><th>Esperado</th><th>Contado</th><th>Diferencia</th><th>Revisión</th></tr></thead>
+  <tbody>{% for a in arqueos %}<tr><td>{{ a.fecha|date:"d/m/Y H:i" }}</td><td>{{ a.cajero }}</td><td>{{ a.total_esperado|dinero }}</td><td>{{ a.total_contado|dinero }}</td><td><strong class="{% if a.diferencia < 0 %}texto-err{% else %}texto-ok{% endif %}">{{ a.diferencia|dinero }}</strong></td>
+    <td><div class="tabla__acciones">
+      <button type="button" class="boton boton--contorno boton--chico js-confirmar" data-url="{% url 'administrador:arqueo' a.id 'justificado' %}" data-titulo="¿Marcar como justificado?" data-texto="Diferencia de {{ a.diferencia|dinero }} de {{ a.cajero }}." data-boton="Justificado">Justificado</button>
+      <button type="button" class="boton boton--oscuro boton--chico js-confirmar" data-url="{% url 'administrador:arqueo' a.id 'ajustado' %}" data-titulo="¿Marcar como ajustado?" data-texto="Diferencia de {{ a.diferencia|dinero }} de {{ a.cajero }}." data-boton="Ajustado">Ajustado</button></div></td></tr>
+  {% empty %}<tr><td colspan="6" class="sutil">No hay arqueos con diferencia pendientes de revisión.</td></tr>{% endfor %}</tbody>
+{% else %}
+  <thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Barbero</th><th>Importe</th><th>Acción</th></tr></thead>
+  <tbody>{% for c in pendientes %}<tr><td>{{ c.inicio|date:"d/m/Y H:i" }}</td><td>{{ c.cliente }}</td><td>{{ c.servicio }}</td><td>{{ c.barbero }}</td><td><strong>{{ c.monto|dinero }}</strong></td>
+    <td><button type="button" class="boton boton--oscuro boton--chico js-cobrar" data-url="{% url 'administrador:cobrar' c.id %}" data-monto="{{ c.monto|unlocalize }}" data-servicio="{{ c.servicio }}" data-cliente="{{ c.cliente }}" data-pagada="{% if c.pago_estado == 'aprobado' %}1{% endif %}">{% ico "tarjeta" 16 %}Cobrar</button></td></tr>
+  {% empty %}<tr><td colspan="6" class="sutil">No hay pagos pendientes.</td></tr>{% endfor %}</tbody>
+{% endif %}</table></div></div>
+{% include "componentes/_cobro.html" with metodos=metodos_mostrador %}
+{% include "componentes/_confirmar.html" %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% load ui l10n %}<article class="tarjeta est-tarjeta">
+  <span class="est-tarjeta__img"><img src="{{ e.imagen|imagen }}" alt="{{ e.nombre }}" loading="lazy"></span>
+  <h3>{{ e.nombre }}</h3><p>{{ e.descripcion }}</p>
+  <span class="precio-esp">{% if e.precio is not None %}Precio especial: {{ e.precio|dinero }}{% else %}Precio base del servicio{% endif %}</span>
+  <div class="tabla__acciones">
+    <button type="button" class="boton-icono js-abrir" title="Editar" aria-label="Editar" data-dialogo="dlg-estilo" data-titulo="Editar estilo" data-boton="Guardar cambios" data-valores="{{ e.valores_json }}">{% ico "ajustes" 19 %}</button>
+    <button type="button" class="boton-icono boton-icono--peligro js-confirmar" title="Eliminar" aria-label="Eliminar" data-url="{% url 'administrador:estilo_eliminar' e.id %}" data-titulo="¿Eliminar estilo?" data-texto="Se quitará «{{ e.nombre }}» del catálogo." data-boton="Eliminar">{% ico "cerrar" 19 %}</button>
+  </div></article>
