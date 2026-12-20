@@ -1,0 +1,11 @@
+{% load ui l10n %}{# Botones de asistencia de una cita. Requiere c (cita) y next. #}
+{% if c.estado == "en_atencion" %}
+  <button type="button" class="boton boton--oscuro boton--chico js-cobrar" data-url="{% url 'barbero:cobrar' c.id %}" data-monto="{{ c.monto|unlocalize }}"
+          data-servicio="{{ c.servicio }}" data-cliente="{{ c.cliente }}" data-pagada="{% if c.pago_estado == 'aprobado' %}1{% endif %}">{% ico "recibo" 16 %}Terminar y cobrar</button>
+{% elif c.estado == "pendiente" or c.estado == "confirmada" or c.estado == "en_espera" %}
+  <form method="post" action="{% url 'barbero:registrar' c.id 'vino' %}" class="en-linea">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="boton boton--oscuro boton--chico">{% if c.estado == "en_espera" %}{% ico "tijeras" 16 %}Atender{% else %}{% ico "ok" 16 %}Vino{% endif %}</button></form>
+  <form method="post" action="{% url 'barbero:registrar' c.id 'no_vino' %}" class="en-linea">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="boton boton--contorno boton--chico">{% ico "usuario-x" 16 %}No vino</button></form>
+  {% if cancelar %}<button type="button" class="boton-icono boton-icono--peligro js-cancelar" title="Cancelar cita" aria-label="Cancelar cita" data-url="{% url 'barbero:registrar' c.id 'cancelar' %}">{% ico "calendario-x" 19 %}</button>{% endif %}
+{% endif %}

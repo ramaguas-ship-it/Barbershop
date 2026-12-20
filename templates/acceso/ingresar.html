@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block titulo %}{% if modo == "registro" %}Crear cuenta{% elif modo == "recuperar" %}Recuperar contraseña{% else %}Ingresar{% endif %}{% endblock %}
+{% block cuerpo %}
+<main class="acceso">
+  <section class="acceso__lado">
+    <div class="poste"></div>
+    <div class="acceso__lado-cuerpo">
+      <a class="marca" href="{% url 'publico:inicio' %}">
+        <span class="marca__logo">{% ico "tijeras" 18 %}</span>
+        <span><span class="marca__nombre">BARBERSHOP</span><span class="marca__sub">BARBERÍA · DESDE 2018</span></span>
+      </a>
+      <div class="acceso__etiqueta">Bienvenido</div>
+      <h1 class="acceso__titulo">Tu silla te<br><em>&nbsp;espera.</em></h1>
+      <p class="acceso__texto">Ingresa para reservar, revisar tus citas o gestionar la barbería según tu rol.</p>
+      <ul class="acceso__roles">
+        <li><span class="acceso__num">1</span><div><strong>Cliente</strong><span>Reserva y gestiona tus citas</span></div></li>
+        <li><span class="acceso__num">2</span><div><strong>Barbero</strong><span>Agenda, asistencia y sus clientes</span></div></li>
+        <li><span class="acceso__num">3</span><div><strong>Administrador</strong><span>Servicios, equipo, sitio web y análisis</span></div></li>
+      </ul>
+      <a class="acceso__volver" href="{% url 'publico:inicio' %}">← Volver a la página principal</a>
+    </div>
+  </section>
+
+  <section class="acceso__form">
+    <div class="ticket ticket--ancho acceso__ticket">
+      <div class="pestanas">
+        {% if modo == "recuperar" %}
+          <span class="pestana pestana--activa">Recuperar contraseña</span>
+        {% else %}
+          <a class="pestana{% if modo == 'ingresar' %} pestana--activa{% endif %}" href="{% url 'acceso:ingresar' %}">Ingresar</a>
+          <a class="pestana{% if modo == 'registro' %} pestana--activa{% endif %}" href="{% url 'acceso:registro' %}">Crear cuenta</a>
+        {% endif %}
+      </div>
+      {% if error %}<div class="aviso aviso--error aviso--margen" role="alert">{% ico "error" 18 %}<span>{{ error }}</span></div>{% endif %}
+
+      {% if modo == "ingresar" %}
+      <form method="post" class="form-pila">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ siguiente }}">
+        <p class="texto">Accede con tu correo y contraseña.</p>
+        <div class="campo"><label for="correo">Correo electrónico</label>
+          <div class="entrada">{% ico "arroba" 20 %}<input id="correo" name="correo" type="email" maxlength="120" value="{{ correo }}" placeholder="correo@ejemplo.com" autocomplete="username" required autofocus></div></div>
+        <div class="campo"><label for="clave">Contraseña</label>
+          <div class="entrada">{% ico "candado" 20 %}<input id="clave" name="clave" type="password" maxlength="128" placeholder="Tu contraseña" autocomplete="current-password" required>
+            <button type="button" class="entrada__ojo js-ojo" aria-label="Mostrar contraseña">{% ico "ojo" 20 %}</button></div></div>
+        <div class="fila-fin"><a class="enlace enlace--chico" href="{% url 'acceso:recuperar' %}">¿Olvidó su contraseña?</a></div>
+        <button class="boton boton--ancho boton--grande" type="submit">{% ico "entrar" 18 %}Ingresar</button>
+        <div class="fila-enlaces">¿Cliente nuevo?<a class="enlace" href="{% url 'acceso:registro' %}">Crea tu cuenta</a></div>
+      </form>
+
+      {% elif modo == "registro" %}
+      <form method="post" class="form-pila" id="form-registro">
+        {% csrf_token %}
+        <p class="texto">Regístrate una sola vez y reserva en segundos.</p>
+        <div class="campo"><label for="nombre">Nombre completo</label>
+          <div class="entrada">{% ico "usuario" 20 %}<input id="nombre" name="nombre" value="{{ datos.nombre }}" placeholder="Nombre y apellido" maxlength="100" minlength="3" autocomplete="name" required></div></div>
+        <div class="campo"><label for="telefono">Teléfono</label>
+          <div class="entrada">{% ico "telefono" 20 %}<input id="telefono" name="telefono" value="{{ datos.telefono }}" placeholder="09XXXXXXXX" minlength="10" maxlength="10" pattern="[0-9]{10}" title="10 dígitos, solo números" inputmode="tel" autocomplete="tel" required></div></div>
+        <div class="campo"><label for="correo">Correo electrónico</label>
+          <div class="entrada">{% ico "arroba" 20 %}<input id="correo" name="correo" type="email" maxlength="120" value="{{ datos.correo }}" placeholder="correo@ejemplo.com" autocomplete="email" required></div></div>
+        <div class="campo"><label for="clave">Contraseña</label>
+          <div class="entrada">{% ico "candado" 20 %}<input id="clave" name="clave" type="password" minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres" autocomplete="new-password" required>
+            <button type="button" class="entrada__ojo js-ojo" aria-label="Mostrar contraseña">{% ico "ojo" 20 %}</button></div></div>
+        <div class="reglas" id="reglas"><span data-regla="len">○ 8+ caracteres</span><span data-regla="let">○ letras</span><span data-regla="num">○ números</span></div>
+        <label class="casilla"><input type="checkbox" name="consentimiento" value="1"><span>Acepto el tratamiento de mis datos para gestionar mis citas.</span></label>
+        <button class="boton boton--ancho boton--grande" type="submit">{% ico "usuario-mas" 18 %}Crear cuenta</button>
+      </form>
+
+      {% else %}
+      <form method="post" class="form-pila">
+        {% csrf_token %}
+        {% if paso == 1 %}
+          <input type="hidden" name="accion" value="codigo">
+          <p class="texto">Escribe tu correo y te enviamos un código de 6 dígitos.</p>
+          <div class="campo"><label for="correo">Correo electrónico</label>
+            <div class="entrada">{% ico "arroba" 20 %}<input id="correo" name="correo" type="email" maxlength="120" value="{{ correo }}" placeholder="correo@ejemplo.com" required autofocus></div></div>
+          <button class="boton boton--ancho boton--grande" type="submit">{% ico "correo" 18 %}Enviar código</button>
+          <a class="enlace" href="{% url 'acceso:ingresar' %}">← Volver a ingresar</a>
+        {% else %}
+          <input type="hidden" name="accion" value="cambiar">
+          <p class="texto">Escribe el código que enviamos a {{ correo }} (vence en 15 minutos).</p>
+          <div class="campo"><label for="codigo">Código</label>
+            <div class="entrada">{% ico "codigo" 20 %}<input id="codigo" name="codigo" placeholder="Código de 6 dígitos" minlength="6" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" required autofocus></div></div>
+          <div class="campo"><label for="clave">Nueva contraseña</label>
+            <div class="entrada">{% ico "candado" 20 %}<input id="clave" name="clave" type="password" minlength="8" maxlength="128" placeholder="Nueva contraseña (8+ con letras y números)" autocomplete="new-password" required>
+              <button type="button" class="entrada__ojo js-ojo" aria-label="Mostrar contraseña">{% ico "ojo" 20 %}</button></div></div>
+          <div class="campo"><label for="clave2">Repite la contraseña</label>
+            <div class="entrada">{% ico "candado" 20 %}<input id="clave2" name="clave2" type="password" minlength="8" maxlength="128" placeholder="Repite la nueva contraseña" autocomplete="new-password" required>
+              <button type="button" class="entrada__ojo js-ojo" aria-label="Mostrar contraseña">{% ico "ojo" 20 %}</button></div></div>
+          <button class="boton boton--ancho boton--grande" type="submit">{% ico "reiniciar" 18 %}Cambiar contraseña</button>
+          <div class="fila-enlaces"><a class="enlace" href="{% url 'acceso:recuperar' %}">Pedir otro código</a><a class="enlace enlace--gris" href="{% url 'acceso:ingresar' %}">Volver a ingresar</a></div>
+        {% endif %}
+      </form>
+      {% endif %}
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/acceso.js' %}"></script>{% endblock %}

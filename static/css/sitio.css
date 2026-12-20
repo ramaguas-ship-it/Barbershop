@@ -1,0 +1,187 @@
+/* Página pública (inicio y detalle de servicio). Solo CSS: usa la paleta y los componentes de tema.css y componentes.css. */
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+.sitio-cab { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px;
+             padding: 0 48px; background: var(--negro); }
+.sitio-cab .marca__nombre { font-size: 15px; letter-spacing: 3px; }
+.sitio-nav { display: flex; gap: 2px; }
+.sitio-nav a { padding: 8px 14px; border-radius: 8px; color: var(--claro2); font-weight: 500; font-size: 14px; text-decoration: none; transition: background .15s; }
+.sitio-nav a:hover { background: rgba(255,255,255,.08); }
+.sitio-nav__solo-movil { display: none; }
+.sitio-cab__fin { display: flex; align-items: center; gap: 10px; }
+.sitio-ingresar { padding: 8px 14px; color: var(--claro); font-weight: 600; text-decoration: none; }
+.sitio-ingresar:hover { text-decoration: underline; }
+.sitio-menu { display: none; width: 40px; height: 40px; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--claro); cursor: pointer; }
+.aviso-sitio { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 20px; background: var(--cobre); color: var(--negro); font-size: 13px; font-weight: 600; text-align: center; }
+
+.etiqueta { font-size: 11px; font-weight: 600; letter-spacing: 1.8px; text-transform: uppercase; color: var(--cobre-txt); }
+.etiqueta--linea { display: flex; align-items: center; gap: 10px; color: var(--cobre); }
+.etiqueta--linea::before { content: ""; width: 34px; height: 2px; background: var(--cobre); }
+.titulo { font-size: 56px; line-height: .98; }
+.titulo em, .portada__titulo em, .detalle__titulo em { font-style: italic; color: var(--cobre-txt); }
+.titulo--claro { color: var(--claro); }
+.titulo--claro em { color: var(--cobre); }
+.seccion-cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.seccion-cab .etiqueta { margin-bottom: 10px; }
+.seccion-cab__texto { margin: 0; max-width: 380px; font-size: 15px; color: var(--gris); }
+.seccion-cab__texto--claro { max-width: 340px; color: var(--claro3); }
+
+/* ---------- portada ---------- */
+.portada { display: grid; grid-template-columns: 1fr 1fr; align-items: center; background: var(--negro); color: var(--claro); }
+.portada__texto { display: flex; flex-direction: column; gap: 22px; padding: 64px 40px 64px 72px; }
+.portada__titulo { font-size: 84px; line-height: .98; color: var(--claro); }
+.portada__titulo em { color: var(--cobre); }
+.portada__parrafo { margin: 0; max-width: 470px; font-size: 16px; color: var(--claro3); }
+.portada__botones { display: flex; flex-wrap: wrap; gap: 12px; }
+.portada__cifras { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 10px; }
+.portada__cifras > div { display: flex; flex-direction: column; }
+.portada__cifras > div + div { padding-left: 26px; border-left: 1px solid var(--oscuro3); }
+.portada__cifras strong { font: 400 30px "Instrument Serif", Georgia, serif; color: var(--claro); line-height: 1.2; }
+.portada__cifras span { font-size: 12px; color: var(--claro3); }
+.portada__visual { position: relative; display: flex; gap: 16px; height: 540px; margin: 48px 48px 56px 10px; }
+.portada__poste { flex: none; width: 14px; border-radius: 7px; background: repeating-linear-gradient(160deg, var(--cobre) 0 9px, var(--crema) 9px 18px, var(--negro) 18px 27px); }
+.portada__foto { flex: 1; min-width: 0; height: 100%; object-fit: cover; border-radius: 120px 6px 24px 6px; }
+.portada__turno { position: absolute; left: 40px; bottom: -26px; width: 240px; padding: 16px 22px; color: var(--texto); }
+.portada__turno-etq { font-size: 10px; font-weight: 600; letter-spacing: 1.4px; white-space: nowrap; color: var(--cobre-txt); }
+.portada__turno-hora { font-size: 30px; font-weight: 700; line-height: 1.25; }
+.portada__turno-con { font-size: 13px; color: var(--gris); }
+
+/* ---------- beneficios ---------- */
+.beneficios { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; padding: 70px 72px 30px; }
+.beneficio { padding: 20px 26px; }
+.beneficio__cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.beneficio__n { font: italic 400 34px "Instrument Serif", Georgia, serif; color: var(--cobre-txt); }
+.beneficio__ico { color: var(--cobre); display: inline-flex; }
+.beneficio h3 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+.beneficio p { margin: 0; font-size: 14px; color: var(--gris); }
+
+/* ---------- servicios ---------- */
+.servicios { margin: 50px 40px 20px; padding: 56px 48px; background: var(--negro); border-radius: 40px 8px 40px 8px; }
+.servicios .seccion-cab { margin-bottom: 22px; }
+.poste--fino { height: 4px; border-radius: 2px; margin-bottom: 22px; }
+.servicios__rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+.servicio-card { display: flex; flex-direction: column; overflow: hidden; background: var(--oscuro); border: 1px solid var(--oscuro3); border-radius: 16px 4px 16px 4px;
+                 color: var(--claro); text-decoration: none; transition: transform .18s ease-out, border-color .18s; }
+.servicio-card:hover { transform: scale(1.02); border-color: var(--cobre); }
+.servicio-card__img { height: 170px; padding: 10px; overflow: hidden; background: var(--crema); border-radius: 16px 4px 0 0; }
+.servicio-card__img img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.servicio-card__cuerpo { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 14px 18px 18px; }
+.servicio-card__nombre { display: flex; align-items: baseline; gap: 10px; }
+.servicio-card__n { font: italic 400 15px "Instrument Serif", Georgia, serif; color: var(--cobre); }
+.servicio-card h3 { margin: 0; font: 400 24px "Instrument Serif", Georgia, serif; }
+.servicio-card p { margin: 0; font-size: 13px; color: var(--claro3); display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.servicio-card__pie { display: flex; align-items: center; gap: 12px; margin-top: auto; }
+.servicio-card__dur { display: inline-flex; align-items: center; gap: 5px; margin-right: auto; font-size: 13px; color: var(--claro2); }
+.servicio-card__dur .ico { color: var(--cobre); }
+.servicio-card__precio { font: 400 22px "Instrument Serif", Georgia, serif; color: var(--claro); }
+.servicio-card__ir { display: grid; place-items: center; width: 38px; height: 38px; background: var(--cobre); color: var(--negro); border-radius: 12px 4px 12px 4px; }
+
+/* ---------- catálogo de estilos ---------- */
+.estilos { padding: 70px 72px; }
+.estilos__lado { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: 420px; }
+.estilos__elegido { font-size: 14px; font-weight: 600; color: var(--gris); }
+.estilos__elegido--ok { color: var(--ok-txt); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; }
+.chip { padding: 9px 16px; border: 1px solid var(--linea2); border-radius: 12px 4px 12px 4px; background: var(--blanco); color: var(--texto);
+        font: 500 13px "Inter", sans-serif; cursor: pointer; transition: .15s; }
+.chip:hover { background: var(--hover); }
+.chip--activo { background: var(--negro); border-color: var(--negro); color: var(--claro); font-weight: 600; }
+.estilos__rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+.estilos__rejilla[hidden] { display: none; }
+.estilos__rejilla--chica { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); margin: 4px 0 6px; }
+.estilo { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 12px; text-align: left; background: var(--blanco);
+          border: 1px solid var(--linea); border-radius: 14px 4px 14px 4px; cursor: pointer; color: var(--texto); font-family: inherit; transition: border-color .15s, box-shadow .15s; }
+.estilo:hover { border-color: var(--cobre); box-shadow: 0 8px 18px -6px rgba(24,26,23,.18); }
+.estilo--elegido { border: 2px solid var(--cobre); padding: 7px 7px 11px; background: var(--cobre-suave); }
+.estilo__img { display: block; height: 130px; background: var(--crema); border-radius: 10px 3px 10px 3px; overflow: hidden; }
+.estilos__rejilla--chica .estilo__img { height: 90px; }
+.estilo__img img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.estilo__nombre { padding: 0 4px; font-size: 14px; font-weight: 700; }
+.estilo__texto { padding: 0 4px; font-size: 12px; color: var(--gris); }
+.estilo__precio { padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--cobre-txt); }
+.estilo__marca { position: absolute; top: 14px; right: 14px; display: none; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--cobre); color: var(--negro); }
+.estilo--elegido .estilo__marca { display: grid; }
+
+/* ---------- equipo ---------- */
+.equipo { padding: 20px 72px 70px; }
+.equipo .seccion-cab { margin-bottom: 26px; }
+.equipo__rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 26px; }
+.barbero { display: flex; flex-direction: column; gap: 8px; }
+.barbero__foto { width: 100%; height: 300px; object-fit: cover; background: var(--oscuro); border-radius: 60px 4px 16px 4px; }
+.barbero h3 { margin: 0; font-size: 20px; font-weight: 700; }
+.barbero span { font-size: 13px; font-weight: 600; color: var(--cobre-txt); }
+
+/* ---------- nosotros ---------- */
+.nosotros { padding: 70px 72px; background: var(--crema2); }
+.nosotros__cuerpo { display: grid; grid-template-columns: 5fr 7fr; gap: 30px; align-items: center; }
+.nosotros__foto { width: 100%; height: 440px; object-fit: cover; border-radius: 6px 110px 6px 24px; }
+.nosotros__texto { display: flex; flex-direction: column; gap: 18px; padding: 20px 0 20px 30px; }
+.nosotros__texto .titulo { font-size: 52px; }
+.nosotros__texto p { margin: 0; font-size: 16px; color: var(--gris); }
+
+/* ---------- contacto ---------- */
+.contacto { background: var(--negro); color: var(--claro); }
+.contacto__cuerpo { padding: 44px 72px; }
+.contacto__datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; }
+.dato { display: flex; align-items: center; gap: 12px; }
+.dato__ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; background: var(--oscuro); color: var(--cobre); border-radius: 12px 4px 12px 4px; }
+.dato small { display: block; font-size: 11px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: var(--claro3); }
+.dato strong { font-size: 15px; font-weight: 600; color: var(--claro); }
+.contacto__linea { border: 0; border-top: 1px solid var(--oscuro3); margin: 40px 0; }
+.contacto__pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; font-size: 12px; color: var(--claro3); }
+
+/* ---------- aparición al desplazarse ---------- */
+.revela { opacity: 0; transform: translateY(14px); transition: opacity .5s ease-out, transform .5s ease-out; }
+.revela.visible { opacity: 1; transform: none; }
+
+/* ---------- detalle de servicio ---------- */
+.detalle { display: grid; grid-template-columns: 5fr 7fr; gap: 50px; padding: 40px 72px 60px; align-items: start; }
+.detalle--simple { grid-template-columns: 1fr; max-width: 720px; margin: 0 auto; }
+.detalle__info { display: flex; flex-direction: column; gap: 18px; }
+.migas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; color: var(--gris2); }
+.migas a { color: var(--gris); text-decoration: none; }
+.migas a:hover { text-decoration: underline; }
+.migas strong { font-weight: 600; color: var(--texto); }
+.detalle__titulo { font-size: 68px; line-height: .98; }
+.detalle__texto { margin: 0; font-size: 16px; color: var(--gris); }
+.detalle__datos { display: flex; flex-wrap: wrap; gap: 24px; }
+.detalle__datos .ticket { padding: 14px 28px; --pagina: var(--crema); }
+.detalle__datos small { display: block; font-size: 11px; font-weight: 600; letter-spacing: 1.4px; color: var(--gris2); }
+.detalle__datos strong { font: 400 28px "Instrument Serif", Georgia, serif; }
+.detalle__imagen { height: 260px; overflow: hidden; padding: 12px; background: var(--blanco); border: 1px solid var(--linea); border-radius: 18px 4px 18px 4px; }
+.detalle__imagen img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.antes-despues { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0; }
+.antes-despues figure { margin: 0; text-align: center; }
+.antes-despues img { width: 100%; object-fit: contain; border: 1px solid var(--linea); border-radius: 14px 4px 14px 4px; }
+.antes-despues figcaption { margin-top: 6px; font-size: 12px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gris); }
+.detalle__reserva { display: flex; flex-direction: column; gap: 14px; padding: 28px; }
+.detalle__subtitulo { font-size: 30px; }
+.detalle__pregunta { margin: 0; font-weight: 600; }
+.detalle__resumen { font-size: 14px; }
+
+/* ---------- pantallas angostas ---------- */
+@media (max-width: 1100px) {
+  .portada__titulo { font-size: 64px; }
+  .detalle { grid-template-columns: 1fr; gap: 30px; }
+}
+@media (max-width: 900px) {
+  .sitio-cab { padding: 0 16px; }
+  .sitio-ingresar { display: none; }
+  .sitio-menu { display: inline-flex; }
+  .sitio-nav { position: absolute; top: 68px; left: 0; right: 0; display: none; flex-direction: column; gap: 0; padding: 8px 16px 14px; background: var(--negro); border-top: 1px solid var(--oscuro3); }
+  .sitio-nav.abierto { display: flex; }
+  .sitio-nav a { padding: 12px 8px; }
+  .sitio-nav__solo-movil { display: block; }
+  .portada { grid-template-columns: 1fr; }
+  .portada__texto { padding: 36px 20px 20px; }
+  .portada__titulo { font-size: 50px; }
+  .portada__visual { height: 340px; margin: 0 20px 56px; }
+  .portada__turno { left: 20px; }
+  .beneficios, .estilos, .equipo, .nosotros, .contacto__cuerpo, .detalle { padding-left: 20px; padding-right: 20px; }
+  .servicios { margin: 30px 10px 10px; padding: 36px 20px; }
+  .titulo, .nosotros__texto .titulo { font-size: 40px; }
+  .nosotros__cuerpo { grid-template-columns: 1fr; }
+  .nosotros__foto { height: 300px; }
+  .nosotros__texto { padding: 10px 0; }
+  .detalle__titulo { font-size: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .revela { opacity: 1; transform: none; transition: none; } }

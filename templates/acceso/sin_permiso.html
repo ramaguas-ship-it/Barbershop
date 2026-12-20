@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titulo %}Sin permiso{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Sin permiso</h1><p>Su rol no tiene acceso a esta pantalla.</p></div></div>
+<a class="boton boton--oscuro" href="{% url 'publico:inicio' %}">Volver al inicio</a>
+{% endblock %}

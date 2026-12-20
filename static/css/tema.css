@@ -1,0 +1,29 @@
+/* Identidad visual de Barbershop: paleta, tipografías y rasgos propios (corte, poste). */
+@font-face { font-family: "Inter"; font-weight: 400; src: url("../fuentes/Inter-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 500; src: url("../fuentes/Inter-Medium.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 600; src: url("../fuentes/Inter-SemiBold.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 700; src: url("../fuentes/Inter-Bold.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Instrument Serif"; font-style: normal; src: url("../fuentes/InstrumentSerif-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Instrument Serif"; font-style: italic; src: url("../fuentes/InstrumentSerif-Italic.ttf") format("truetype"); font-display: swap; }
+
+:root {
+  --negro: #181a17; --oscuro: #252822; --oscuro2: #30332c; --oscuro3: #3b3f37;
+  --cobre: #ce996d; --cobre-hover: #dbab82; --cobre-press: #b9845a; --cobre-txt: #a8704a; --cobre-suave: #f6ebe1;
+  --crema: #f5f3ee; --crema2: #efebe3; --crema3: #e8e3d8;
+  --blanco: #ffffff; --alterna: #fbfaf7; --hover: #f8f2ea;
+  --linea: #e7e2d8; --linea2: #d8d2c6;
+  --texto: #181a17; --gris: #6c6f68; --gris2: #9a9b94;
+  --claro: #f5f3ee; --claro2: #c9c7c0; --claro3: #a3a59d;
+  --ok: #3f9a4a; --ok-bg: #e5f1e4; --ok-txt: #2c6a32;
+  --warn-bg: #f8ead9; --warn-txt: #8a5320;
+  --err: #c4452f; --err-bg: #f8e1dc; --err-txt: #9a3324;
+  --info-bg: #e4ecf3; --info-txt: #2b4f6f;
+  --corte: 14px 4px 14px 4px;       /* esquinas asimétricas, como un corte de tijera */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Inter", system-ui, sans-serif; font-size: 14px; color: var(--texto); background: var(--crema); line-height: 1.45; }
+h1, h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; margin: 0; }
+a { color: var(--cobre-txt); }
+button { font-family: inherit; }

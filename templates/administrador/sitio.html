@@ -1,0 +1,73 @@
+{% extends "administrador/base_adm.html" %}
+{% load ui l10n %}
+{% block titulo %}Página pública{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><div class="encabezado__eyebrow">{{ eyebrow }}</div><h1>Página pública</h1><p>Cambie textos, imágenes, datos de contacto y secciones visibles del sitio. Los visitantes ven los cambios al recargar.</p></div>
+  <div class="encabezado__acciones"><button type="button" class="boton boton--contorno js-confirmar" data-url="{% url 'administrador:sitio_restablecer' %}" data-titulo="¿Restablecer el sitio?" data-texto="Se recuperan los textos, imágenes y secciones originales." data-boton="Restablecer">{% ico "reiniciar" 18 %}Restablecer</button>
+    <a class="boton boton--oscuro" href="/" target="_blank" rel="noopener">{% ico "mundo" 18 %}Ver página pública</a></div>
+</div>
+<div class="chips-filtro">{% for k_, n in pestanas %}<a class="chip{% if t == k_ %} chip--activo{% endif %}" href="?t={{ k_ }}">{{ n }}</a>{% endfor %}</div>
+
+{% if t == "portada" %}
+<form class="tarjeta sitio-form" method="post" enctype="multipart/form-data" action="{% url 'administrador:sitio_guardar' 'portada' %}" autocomplete="off">{% csrf_token %}
+  <h2>Textos de la portada</h2><p class="sutil">La palabra destacada aparece en cursiva cobre.</p>
+  <div class="form-grid">
+    <div class="campo"><label>Etiqueta superior</label><div class="entrada"><input name="etiqueta" maxlength="80" value="{{ k.portada.etiqueta }}"></div></div>
+    <div class="campo"><label>Texto del botón</label><div class="entrada"><input name="boton" maxlength="80" value="{{ k.portada.boton }}" required></div></div>
+    <div class="campo"><label>Título · línea 1</label><div class="entrada"><input name="linea1" maxlength="80" value="{{ k.portada.linea1 }}" required></div></div>
+    <div class="campo"><label>Título · línea 2</label><div class="entrada"><input name="linea2" maxlength="80" value="{{ k.portada.linea2 }}"></div></div>
+    <div class="campo"><label>Palabra destacada</label><div class="entrada"><input name="destacada" maxlength="80" value="{{ k.portada.destacada }}"></div></div>
+    <div class="campo"><label>Valoración</label><div class="entrada"><input name="valoracion" maxlength="80" value="{{ k.portada.valoracion }}"></div></div>
+    <div class="campo campo--ancho"><label>Descripción</label><textarea name="texto" rows="3" maxlength="400">{{ k.portada.texto }}</textarea></div>
+    <div class="campo campo--ancho"><label>Clientes atendidos</label><div class="entrada"><input name="clientes" maxlength="80" value="{{ k.portada.clientes }}"></div></div>
+  </div>
+  <h2>Imagen principal</h2>
+  {% include "administrador/_galeria.html" with nombre="imagen" valor=k.portada.imagen %}
+  <div class="sitio-form__pie"><button class="boton boton--cobre">{% ico "ok" 18 %}Guardar y publicar</button></div>
+</form>
+
+{% elif t == "aviso" %}
+<form class="tarjeta sitio-form" method="post" action="{% url 'administrador:sitio_guardar' 'aviso' %}" autocomplete="off">{% csrf_token %}
+  <h2>Barra de aviso</h2><p class="sutil">Mensaje destacado sobre la portada (promociones, feriados, horarios).</p>
+  <label class="interruptor"><input type="checkbox" name="activo"{% if k.aviso.activo %} checked{% endif %}><span>Mostrar barra de aviso</span></label>
+  <div class="campo"><label>Texto del aviso</label><div class="entrada"><input name="texto" maxlength="120" value="{{ k.aviso.texto }}"></div></div>
+  <div class="sitio-form__pie"><button class="boton boton--cobre">{% ico "ok" 18 %}Guardar y publicar</button></div>
+</form>
+<form class="tarjeta sitio-form" method="post" action="{% url 'administrador:sitio_guardar' 'contacto' %}" autocomplete="off" style="margin-top:16px">{% csrf_token %}
+  <h2>Datos de contacto</h2><p class="sutil">Se muestran en la portada y en el pie del sitio.</p>
+  <div class="form-grid">
+    <div class="campo"><label>Teléfono de reservas</label><div class="entrada"><input name="telefono" maxlength="80" value="{{ k.contacto.telefono }}" required></div></div>
+    <div class="campo"><label>Horario</label><div class="entrada"><input name="horario" maxlength="80" value="{{ k.contacto.horario }}"></div></div>
+    <div class="campo"><label>Dirección</label><div class="entrada"><input name="direccion" maxlength="80" value="{{ k.contacto.direccion }}"></div></div>
+    <div class="campo"><label>Ciudad</label><div class="entrada"><input name="ciudad" maxlength="80" value="{{ k.contacto.ciudad }}"></div></div>
+    <div class="campo"><label>Instagram</label><div class="entrada"><input name="instagram" maxlength="80" value="{{ k.contacto.instagram }}"></div></div>
+  </div>
+  <div class="sitio-form__pie"><button class="boton boton--cobre">{% ico "ok" 18 %}Guardar y publicar</button></div>
+</form>
+
+{% elif t == "beneficios" %}
+<form class="tarjeta sitio-form" method="post" action="{% url 'administrador:sitio_guardar' 'beneficios' %}" autocomplete="off">{% csrf_token %}
+  <h2>Beneficios de la portada</h2><p class="sutil">Active o desactive cada tarjeta y edite su texto. Se muestran en el orden indicado.</p>
+  {% for b in k.beneficios %}<div class="benef-fila"><span class="benef-fila__n">{{ forloop.counter|stringformat:"02d" }}</span>
+    <label class="interruptor"><input type="checkbox" name="visible_{{ forloop.counter0 }}"{% if b.visible %} checked{% endif %}></label>
+    <div class="campo"><label>Título</label><div class="entrada"><input name="titulo_{{ forloop.counter0 }}" maxlength="40" value="{{ b.titulo }}"></div></div>
+    <div class="campo"><label>Descripción</label><div class="entrada"><input name="texto_{{ forloop.counter0 }}" maxlength="110" value="{{ b.texto }}"></div></div></div>{% endfor %}
+  <div class="sitio-form__pie"><button class="boton boton--cobre">{% ico "ok" 18 %}Guardar y publicar</button></div>
+</form>
+
+{% else %}
+<form class="tarjeta sitio-form" method="post" enctype="multipart/form-data" action="{% url 'administrador:sitio_guardar' 'secciones' %}" autocomplete="off">{% csrf_token %}
+  <h2>Secciones visibles</h2><p class="sutil">Oculte secciones sin borrar su contenido.</p>
+  <div class="secciones-sw">{% for c, n, on in secciones %}<label class="interruptor perforado"><input type="checkbox" name="sec_{{ c }}"{% if on %} checked{% endif %}><span>{{ n }}</span></label>{% endfor %}</div>
+  <h2>Textos de cada sección</h2>
+  {% for c, n, d in bloques %}<h3>{{ n }}</h3><div class="form-grid">
+    <div class="campo"><label>Título</label><div class="entrada"><input name="{{ c }}_titulo" maxlength="80" value="{{ d.titulo }}"></div></div>
+    <div class="campo"><label>Palabra destacada</label><div class="entrada"><input name="{{ c }}_destacada" maxlength="80" value="{{ d.destacada }}"></div></div>
+    <div class="campo campo--ancho"><label>Texto</label><textarea name="{{ c }}_texto" rows="2" maxlength="300">{{ d.texto }}</textarea></div></div>{% endfor %}
+  <h3>Imagen de «Nosotros»</h3>{% include "administrador/_galeria.html" with nombre="nosotros_imagen" valor=k.nosotros.imagen %}
+  <div class="sitio-form__pie"><button class="boton boton--cobre">{% ico "ok" 18 %}Guardar y publicar</button></div>
+</form>
+{% endif %}
+{% include "componentes/_confirmar.html" %}
+{% endblock %}
