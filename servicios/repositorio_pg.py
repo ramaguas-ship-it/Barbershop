@@ -424,6 +424,7 @@ class RepositorioPostgres:
                c.id_barbero as barbero_id, ub.nombre as barbero, c.id_servicio as servicio_id, s.nombre as servicio, s.precio,
                ce.id_estilo as estilo, coalesce(e.nombre, '') as estilo_nombre,
                p.id_pago, p.estado as pago_estado, p.monto, p.referencia, mp.nombre as metodo,
+               fn_cita_cancelable(c.id_cita) as modificable,
                exists (select 1 from retenciones_horario rh where rh.id_cita = c.id_cita and rh.estado = 'activa') as retenida
         from citas c
         join clientes cl on cl.id_cliente = c.id_cliente join usuarios uc on uc.id_usuario = cl.id_usuario
@@ -448,7 +449,7 @@ class RepositorioPostgres:
                     estado_pago=estado_pago, retenida=r["retenida"], pago_estado=r["pago_estado"], precio_cobrado=_f(r["monto"]) if r["pago_estado"] else None, id_pago=r["id_pago"],
                     metodo=NOMBRE_METODO.get(r["metodo"], r["metodo"]) if r["pago_estado"] else None,
                     transaccion=(r["referencia"] or f"PAG-{r['id_pago']:05d}") if r["id_pago"] else None,
-                    modificable=r["estado"] in ("pendiente", "confirmada") and inicio - ahora >= timedelta(hours=demo.PLAZO_HORAS))
+                    modificable=bool(r["modificable"]))
 
     def citas(self, cliente_id=None, barbero_usuario_id=None, fecha=None):
         """cliente_id = id de USUARIO del cliente (el de la sesión); barbero_usuario_id = id de usuario del barbero."""

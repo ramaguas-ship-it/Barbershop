@@ -32,7 +32,7 @@ def mis_citas(request):
         "pendientes": sum(c["estado"] == "pendiente" for c in citas),
         "atendidas": sum(c["estado"] == "atendida" for c in citas),
         "total_invertido": sum(c["precio_cobrado"] or 0 for c in citas if c["estado_pago"] == "pagado"),
-        "filtros_estado": FILTROS_ESTADO, "plazo_horas": demo.PLAZO_HORAS,
+        "filtros_estado": FILTROS_ESTADO,
     }
     return render_panel(request, "cliente/mis_citas.html", contexto, "mis-citas")
 
@@ -126,7 +126,7 @@ def reservar(request):
         "nombres_categoria": NOMBRE_CATEGORIA, "categorias": categorias,
         "servicio_id": servicio_id, "estilo_id": previa.get("estilo"),
         "barbero_id": previa.get("barbero_id") or favorito,
-        "hoy": repo.ahora.date().isoformat(), "plazo_horas": demo.PLAZO_HORAS,
+        "hoy": repo.ahora.date().isoformat(),
     }
     return render_panel(request, "cliente/reservar.html", contexto, "reservar")
 

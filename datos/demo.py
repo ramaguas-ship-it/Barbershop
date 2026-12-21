@@ -3,7 +3,6 @@ reglas de presentación y contenido por defecto de la página pública. No conti
 toda la operación se lee y guarda en PostgreSQL."""
 from datetime import datetime
 
-PLAZO_HORAS = 2           # RF-06: plazo mínimo para reprogramar o cancelar
 HORA_APERTURA, HORA_CIERRE = 8, 18   # horario validado por la base (08:00–18:00)
 INTERVALO_MIN = 30
 

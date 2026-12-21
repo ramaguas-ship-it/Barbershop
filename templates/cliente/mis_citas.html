@@ -51,8 +51,8 @@
                 <button type="button" class="boton-icono boton-icono--peligro js-cancelar" title="Cancelar cita" aria-label="Cancelar cita"
                         data-url="{% url 'cliente:cancelar_cita' c.id %}">{% ico "calendario-x" 19 %}</button>
               </div>
-            {% elif c.estado == "pendiente" %}
-              <span class="sutil">Plazo de {{ plazo_horas }} h vencido</span>
+            {% elif c.estado == "pendiente" or c.estado == "confirmada" %}
+              <span class="sutil">Ya no se puede modificar</span>
             {% endif %}
           </td>
         </tr>

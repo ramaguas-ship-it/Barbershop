@@ -666,7 +666,7 @@ INSERT INTO metodos_pago (nombre, es_efectivo, es_en_linea) VALUES
 
 INSERT INTO parametros (clave, valor, descripcion) VALUES
     ('tolerancia_ausencia_min',      '10', 'Minutos de gracia antes de marcar una cita como ausente (RF-18)'),
-    ('anticipacion_cancelacion_h',   '2',  'Horas mínimas antes de la cita para reprogramar o cancelar (RF-06)'),
+    ('anticipacion_cancelacion_h',   '0',  'Horas mínimas antes de la cita para reprogramar o cancelar (RF-06)'),
     ('retencion_horario_min',        '10', 'Minutos que se retiene un horario en fechas de alta demanda (RF-30)'),
     ('login_intentos_maximos',       '5',  'Intentos fallidos antes de bloquear la cuenta (RNF-21)'),
     ('login_bloqueo_min',            '15', 'Minutos de bloqueo tras superar los intentos (RNF-21)'),
@@ -963,7 +963,7 @@ begin
   end if;
 
   return v_estado in ('pendiente', 'confirmada')
-     and v_inicio > now() + make_interval(hours => fn_parametro_int('anticipacion_cancelacion_h', 2));
+     and v_inicio > now() + make_interval(hours => fn_parametro_int('anticipacion_cancelacion_h', 0));
 end;
 $$;
 
@@ -2698,7 +2698,7 @@ begin
     end if;
     if not fn_cita_cancelable(p_id_cita) then
       raise exception 'ya no se puede cancelar: faltan menos de % horas o la cita no esta vigente',
-        fn_parametro_int('anticipacion_cancelacion_h', 2);
+        fn_parametro_int('anticipacion_cancelacion_h', 0);
     end if;
   elsif v_cita.estado not in ('pendiente', 'confirmada', 'en_espera') then
     raise exception 'la cita en estado % no se puede cancelar', v_cita.estado;
@@ -2804,7 +2804,7 @@ begin
   end if;
   if v_rol = 'cliente' and not fn_cita_cancelable(p_id_cita) then
     raise exception 'ya no se puede reprogramar: faltan menos de % horas',
-      fn_parametro_int('anticipacion_cancelacion_h', 2);
+      fn_parametro_int('anticipacion_cancelacion_h', 0);
   end if;
   if exists (select 1 from retenciones_horario where id_cita = p_id_cita and estado = 'activa') then
     raise exception 'la cita tiene un horario retenido pendiente de pago: cancelela o pague primero';
