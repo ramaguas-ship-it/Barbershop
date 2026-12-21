@@ -1,0 +1,1089 @@
+% !TeX program = pdflatex
+% Plantilla institucional editable — UTEQ 
+% Compatible con Overleaf usando pdfLaTeX (compilador predeterminado).
+\documentclass[12pt,a4paper,oneside]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+% NewTX es una fuente tipo Times compatible con pdfLaTeX y Overleaf.
+% Para la fuente exacta Times New Roman sería necesario usar XeLaTeX.
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[a4paper,top=2.25cm,bottom=2.2cm,left=2.4cm,right=2.2cm,headheight=28pt]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\definecolor{azul}{HTML}{122A46}
+\definecolor{azulmedio}{HTML}{254B71}
+\definecolor{turquesa}{HTML}{008D95}
+\definecolor{dorado}{HTML}{E2B45E}
+\definecolor{tint}{HTML}{F3F7FA}
+\definecolor{gris}{HTML}{566579}
+\definecolor{borde}{HTML}{D8E2EB}
+\definecolor{codigo}{HTML}{F7F9FC}
+\definecolor{verdeorcid}{HTML}{A6CE39}
+% =================== DATOS EDITABLES ===================
+\newcommand{\universidad}{UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}
+\newcommand{\facultad}{FACULTAD DE CIENCIAS DE LA COMPUTACIÓN}
+\newcommand{\carrera}{CARRERA DE INGENIERÍA DE SOFTWARE}
+\newcommand{\materia}{Administración de Base de Datos}
+\newcommand{\tema}{Sistema de gestión integral para barbería: BARBERSHOP}
+\newcommand{\estudiante}{Nombres y apellidos del estudiante}
+\newcommand{\docente}{Ing. Cordero Bazurto José Steven}
+\newcommand{\orcidestudiante}{0000-0000-0000-0000} % Reemplace con su ORCID real
+\newcommand{\curso}{Quinto nivel — Paralelo A}
+\newcommand{\fechaentrega}{21 de noviembre de 2026}
+\newcommand{\lugar}{Quevedo -- Ecuador}
+\newcommand{\anio}{2026}
+% Colocar el escudo en logos/logo-uteq.png (carpeta logos junto al .tex).
+% Si no existe, se muestra un monograma decorativo.
+\newcommand{\logoinstitucional}{%
+  \IfFileExists{logos/logo-uteq.png}{\includegraphics[height=3.1cm,keepaspectratio]{logos/logo-uteq.png}}{%
+    \begin{tikzpicture}\draw[turquesa,line width=1.5pt] (0,0) circle (1.12);
+    \node[font=\bfseries\Large,text=azul] at (0,0) {UTEQ};\end{tikzpicture}}}
+\newcommand{\orcidperfil}{\href{https://orcid.org/\orcidestudiante}{\tikz[baseline=-0.15em]{\node[circle,fill=verdeorcid,inner sep=1.8pt,text=white,font=\sffamily\bfseries\scriptsize]{iD};}\enspace\textcolor{black}{\orcidestudiante}}}
+% Numeraciones con punto final: 1. Introducción / 2.1. Objetivo general
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}.}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black,pdftitle={\tema},pdfauthor={Equipo Barbershop}}
+\addto\captionsspanish{\renewcommand{\contentsname}{Contenido}\renewcommand{\listfigurename}{Índice de figuras}\renewcommand{\listtablename}{Índice de tablas}}
+\titleformat{\section}{\Large\bfseries\color{black}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{black}}{\thesubsection}{0.75em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{black}}{\thesubsubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{19pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{5pt}
+\titlecontents{section}[0em]{\vspace{4pt}\bfseries\color{black}}{\contentslabel{2.2em}}{}{\titlerule*[0.6pc]{.}\contentspage}
+\captionsetup{font=small,labelfont={bf,color=black},labelsep=period}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textbf{UTEQ}\enspace|\enspace Ingeniería de Software}
+\fancyhead[R]{\small Informe académico}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{borde}\leaders\hrule height \headrulewidth\hfill}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\footrulewidth}{0pt}
+\newtcolorbox{destacado}[1][]{enhanced,breakable,colback=tint,colframe=borde,boxrule=.6pt,arc=2mm,
+  borderline west={3pt}{0pt}{turquesa},left=13pt,right=11pt,top=9pt,bottom=9pt,#1}
+\newtcolorbox{resultado}[1][]{enhanced,breakable,colback=white,colframe=turquesa!55,boxrule=.75pt,arc=2mm,
+ title={\bfseries Resultado o hallazgo},coltitle=black,colbacktitle=tint,#1}
+\lstdefinestyle{estiloUTEQ}{backgroundcolor=\color{codigo},basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{black}\bfseries,commentstyle=\color{black}\itshape,
+  stringstyle=\color{black},numbers=left,numberstyle=\tiny\color{black},
+  numbersep=10pt,stepnumber=1,frame=single,rulecolor=\color{borde},framesep=8pt,
+  breaklines=true,breakatwhitespace=false,showstringspaces=false,tabsize=2,
+  keepspaces=true,columns=fullflexible,captionpos=b,xleftmargin=7pt,xrightmargin=3pt}
+\lstset{style=estiloUTEQ}
+\renewcommand{\lstlistingname}{Código}
+\renewcommand{\lstlistlistingname}{Índice de códigos}
+% Recuadro para una fotografía aún no disponible. Sustituir por \includegraphics.
+\newcommand{\imagenplaceholder}[1]{\begin{tikzpicture}
+ \node[draw=borde,fill=tint,rounded corners=3pt,minimum width=.89\linewidth,
+ minimum height=5.4cm,align=center,text=black,font=] {\Large\bfseries Evidencia fotográfica\\[6pt]\normalsize #1\\[7pt]\small Reemplazar con \texttt{\textbackslash includegraphics}};
+ \end{tikzpicture}}
+\usepackage{calc,url}
+\begin{document}
+% ========================= PORTADA =========================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[azul] (current page.north west) rectangle ([yshift=-1.05cm]current page.north east);
+  \fill[turquesa] ([yshift=-1.05cm]current page.north west) rectangle ([yshift=-1.12cm]current page.north east);
+  \fill[azul] ([yshift=1.05cm]current page.south west) rectangle (current page.south east);
+  \fill[dorado] ([xshift=1.8cm,yshift=1.05cm]current page.south west) rectangle
+  ([xshift=5.7cm,yshift=1.12cm]current page.south west);
+\end{tikzpicture}
+\vspace*{0.35cm}
+\begin{center}
+\logoinstitucional\\[0.55cm]
+{\normalsize\bfseries\color{black}\universidad}\\[0.16cm]
+{\small\color{black}\facultad}\\[0.12cm]
+{\small\bfseries\color{black}\carrera}
+\end{center}
+\vspace{0.8cm}
+\begin{center}
+{\small\bfseries\color{black}\MakeUppercase{INFORME TÉCNICO — PRIMER AVANCE FUNCIONAL}}\\[0.48cm]
+{\fontsize{23}{27}\selectfont\bfseries\color{black}\tema}\\[0.65cm]
+{\color{dorado}\rule{3.7cm}{2pt}}\\[0.35cm]
+{\large\color{black}\materia}
+\end{center}
+\vfill
+\begin{tcolorbox}[colback=tint,colframe=borde,arc=2mm,boxrule=.7pt,left=10pt,right=10pt,top=12pt,bottom=12pt]
+\newcommand{\orcidde}[1]{\href{https://orcid.org/#1}{\tikz[baseline=-0.15em]{\node[circle,fill=verdeorcid,inner sep=1.2pt,text=white,font=\sffamily\bfseries\tiny]{iD};}\,\textcolor{black}{\small #1}}}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\bfseries}p{2.6cm}p{11.8cm}@{}}
+Equipo: & \begin{tabular}[t]{@{}l@{\hspace{10pt}}l@{}}
+Amagua Sacón Robyn Willian & \orcidde{0009-0006-7363-4276}\\
+Barrionuevo Fuentes Carlos Daniel & \orcidde{0009-0003-3415-3208}\\
+Marcillo Ponce Alberto Jeanpool & \orcidde{0009-0003-7886-3957}\\
+Mesías Quijije Jhon Alexander & \orcidde{0009-0001-6929-7514}\\
+Vera Gómez Anthony Alfredo & \orcidde{0009-0007-8198-6199}
+\end{tabular}\\[4pt]
+Docente: & Ing. Cordero Bazurto José Steven\\[4pt]
+Curso: & Quinto nivel — Paralelo A\\[4pt]
+Entrega: & 21 de noviembre de 2026\\[4pt]
+Repositorio: & \href{https://github.com/ramaguas-ship-it/Barbershop}{\underline{\textcolor{azul}{https://github.com/ramaguas-ship-it/Barbershop}}}
+\end{tabular}
+\end{tcolorbox}
+\vspace{0.65cm}
+\begin{center}{\bfseries\color{black}\lugar\quad |\quad\anio}\end{center}
+\vspace{0.35cm}
+\end{titlepage}
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\section*{Integrantes y responsabilidades}
+\addcontentsline{toc}{section}{Integrantes y responsabilidades}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{(\linewidth-2\tabcolsep)*\real{0.32}}>{\raggedright\arraybackslash}p{(\linewidth-2\tabcolsep)*\real{0.68}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{INTEGRANTE}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{RESPONSABILIDAD}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Robyn Willian Amagua Sacón & Diseño UX/UI, estructura, acceso, perfil y
+sitio público \\
+Anthony Alfredo Vera Gómez & Modelo de datos, lógica SQL y
+predicciones \\
+Jhon Alexander Mesías Quijije & Módulos de cliente, barbero y kiosco \\
+Alberto Jeanpool Marcillo Ponce & Conexión PostgreSQL, integración,
+pruebas y documentación \\
+Carlos Daniel Barrionuevo Fuentes & Seguridad, correo, almacenamiento y
+administración \\
+\end{longtable}
+\section*{Resumen ejecutivo}
+\addcontentsline{toc}{section}{Resumen ejecutivo}
+
+
+Barbershop es un sistema web para centralizar la operación de una
+barbería. El primer avance integra las áreas pública, cliente, barbero y
+administrador con persistencia en PostgreSQL. La versión vigente se
+documenta sobre Django, con plantillas HTML, CSS y JavaScript, servicios
+Python y una base de datos PostgreSQL administrada en Supabase.
+
+El alcance comprende catálogo y servicios, selección de barbero, reserva
+de citas, agenda, asistencia, atención, cobros y funciones
+administrativas. También se incorporó el módulo SQL de predicciones. La
+asignación vigente reporta 36 pasos de integración de base de
+datos/repositorio y 201 pasos de pruebas de la capa web.
+
+Este informe separa lo implementado de lo que requiere validación
+adicional o corresponde al segundo corte. Los resultados de pruebas se
+atribuyen a los registros entregados por el equipo y no se presentan
+como una auditoría independiente.
+
+\clearpage
+\pagenumbering{arabic}
+\emergencystretch=2em
+\section{Introducción}
+
+La gestión de una barbería requiere coordinar clientes, servicios,
+horarios, disponibilidad del personal, reservas, atención, cobros e
+inventario. Cuando estos procesos se administran de forma aislada pueden
+producirse cruces de horarios, duplicidad de registros y falta de
+trazabilidad.
+
+Barbershop centraliza estos procesos mediante una aplicación web con
+acceso diferenciado por roles y almacenamiento relacional. Este
+documento describe el primer avance funcional, su arquitectura, el
+modelo de datos, las funcionalidades integradas y las pruebas
+reportadas.
+
+\section{Integración técnica y funcional del primer
+avance}
+
+Después de la introducción se presenta la integración realizada,
+explicando qué componentes forman parte del sistema, cómo se conectan y
+qué función cumplen dentro del proceso general. Las capturas se ubican
+junto a la explicación correspondiente como evidencia del avance; no se
+presentan como anexos independientes.
+
+\subsection{Plataforma, entorno y persistencia de
+datos}
+
+El sistema se organiza como una aplicación web desarrollada con Django y
+Python. La interfaz presenta vistas diferenciadas para cliente, barbero
+y administrador; la lógica de negocio procesa las solicitudes, aplica
+validaciones y se comunica con PostgreSQL alojado en Supabase. Las
+variables de conexión se administran mediante configuración de entorno y
+no deben publicarse en el repositorio.
+
+Evidencia de esta sección:
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image5.jpg}
+\caption{Panel de proyectos de Supabase: identificación de los proyectos BarberShop y BarberShop-pruebas.}\label{fig:image5}
+\end{figure}
+
+La vista de proyectos identifica el espacio de trabajo de Supabase y
+distingue el proyecto principal del entorno destinado a pruebas.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image6.jpg}
+\caption{Resumen del proyecto BarberShop en Supabase: estado del servicio, región y base de datos principal.}\label{fig:image6}
+\end{figure}
+
+El resumen presenta el estado general del proyecto y la instancia de
+base de datos PostgreSQL asociada al entorno principal.
+
+La consola de Supabase permite identificar el proyecto principal y el
+entorno de pruebas. Desde el módulo Database se administran las tablas y
+funciones de PostgreSQL que respaldan los datos y operaciones del
+sistema. La captura del listado confirma visualmente la existencia de
+objetos en el esquema mostrado; el detalle y el conteo definitivo deben
+contrastarse con los scripts SQL.
+
+\subsection{Modelo de datos y lógica en
+PostgreSQL}
+
+La persistencia se estructura mediante tablas relacionadas con claves
+primarias y foráneas. El diseño contempla entidades de usuarios,
+clientes, barberos, servicios, citas, pagos, caja e inventario, además
+de tablas auxiliares para relaciones y reglas operativas. Las funciones
+de PostgreSQL apoyan cálculos y operaciones reutilizables. La
+integración entre Django y la base de datos permite que las interfaces
+consulten y registren información mediante la capa de acceso a datos.
+
+Evidencia de esta sección:
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image7.jpg}
+\caption{Explorador de tablas del esquema public en PostgreSQL.}\label{fig:image7}
+\end{figure}
+
+El explorador permite consultar las tablas del esquema public, sus
+columnas y los registros estimados; constituye evidencia de la
+estructura persistente.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image8.jpg}
+\caption{Listado de funciones de PostgreSQL disponibles en el proyecto.}\label{fig:image8}
+\end{figure}
+
+El listado muestra funciones definidas en PostgreSQL, utilizadas para
+encapsular cálculos y reglas de negocio en la base de datos.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image4.png}
+\caption{Modelo relacional del módulo de analítica.}\label{fig:image4}
+\end{figure}
+
+El diagrama representa el modelo entidad-relación del componente
+analítico y permite visualizar la organización de sus entidades y
+relaciones.
+
+\subsection{Sitio público y catálogo de
+servicios}
+
+La página principal funciona como escaparate público: cualquier
+visitante puede conocer la barbería, revisar sus servicios, catálogo,
+información institucional y datos de contacto sin crear una cuenta ni
+iniciar sesión. Esta separación permite que el posible cliente evalúe lo
+que ofrece el negocio antes de entregar sus datos. Cuando decide
+reservar un turno, el sistema lo dirige al acceso; si todavía no tiene
+cuenta, debe registrarse como cliente y luego iniciar sesión para
+continuar con la reserva. Desde el catálogo se pueden consultar los
+servicios, sus descripciones, duraciones y precios antes de pasar al
+proceso de reserva. La administración dispone además de una pantalla
+para actualizar textos, botones y secciones visibles del sitio público.
+
+Evidencia de esta sección:
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image12.jpg}
+\caption{Portada pública de Barbershop con propuesta de valor y acceso a reservas.}\label{fig:image12}
+\end{figure}
+
+La portada presenta la identidad visual, la propuesta de valor y los
+accesos principales. El visitante puede conocer el negocio sin
+autenticarse; el registro se solicita cuando desea reservar.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image13.jpg}
+\caption{Catálogo público de servicios con descripción, duración y precio.}\label{fig:image13}
+\end{figure}
+
+El catálogo público permite comparar los servicios ofrecidos mediante
+imágenes, descripciones, duración y precio antes de elegir uno.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image14.jpg}
+\caption{Sección institucional del sitio público y datos de contacto.}\label{fig:image14}
+\end{figure}
+
+La sección institucional comunica la esencia del negocio y muestra
+información de contacto, horario y ubicación para orientar al visitante.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image15.jpg}
+\caption{Configuración administrativa de la página pública: textos, botones y secciones.}\label{fig:image15}
+\end{figure}
+
+El administrador puede modificar el contenido visible de la página
+pública, como textos de portada, botones, avisos y secciones
+informativas.
+
+\subsection{Acceso y perfiles de
+usuario}
+
+El acceso contempla los perfiles cliente, barbero y administrador. El
+formulario de ingreso permite autenticarse y el formulario de registro
+recoge los datos básicos del cliente. Una vez identificado, cada usuario
+accede a las opciones correspondientes a su rol: el cliente gestiona sus
+reservas y pagos; el barbero administra su jornada y atenciones; el
+administrador supervisa la operación general. La autorización de cada
+acción debe validarse también en el servidor.
+
+Evidencia de esta sección:
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image17.jpg}
+\caption{Pantalla de inicio de sesión con identificación de los roles del sistema.}\label{fig:image17}
+\end{figure}
+
+La pantalla de ingreso centraliza la autenticación y explica los
+perfiles disponibles: cliente, barbero y administrador. Las opciones que
+se muestran después del acceso dependen del rol.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image18.jpg}
+\caption{Formulario de creación de cuenta para clientes.}\label{fig:image18}
+\end{figure}
+
+El formulario recoge los datos necesarios para crear una cuenta de
+cliente. Este registro es el paso requerido para continuar con la
+reserva cuando el visitante aún no está registrado.
+
+\subsection{Operación
+administrativa}
+
+El panel administrativo concentra indicadores de actividad y alertas.
+Desde la agenda se consultan las citas generales, se filtra por fecha,
+barbero o estado y se revisan las acciones disponibles. El catálogo
+administrativo permite gestionar servicios, precios, duración y estado
+de publicación. La sección Sitio permite modificar los contenidos de la
+página pública.
+
+Evidencia de esta sección:
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image9.jpg}
+\caption{Panel principal del administrador: indicadores, alertas y resumen de actividad.}\label{fig:image9}
+\end{figure}
+
+El inicio administrativo concentra indicadores operativos y alertas para
+que el responsable identifique rápidamente citas pendientes, reembolsos
+y stock.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image10.jpg}
+\caption{Agenda administrativa: citas generales, filtros, estados y acciones.}\label{fig:image10}
+\end{figure}
+
+La agenda permite consultar las citas generales, aplicar filtros por
+fecha, barbero o cliente y reconocer el estado de cada reserva.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image11.jpg}
+\caption{Administración del catálogo de servicios: duración, precio, estado y acciones.}\label{fig:image11}
+\end{figure}
+
+La administración del catálogo muestra los servicios configurados,
+duración, precio y estado, además de las acciones de gestión
+disponibles.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image3.png}
+\caption{Gestión de citas: consulta de reservas, estados y filtros.}\label{fig:image3}
+\end{figure}
+
+La vista administrativa reúne las reservas y facilita su revisión
+mediante filtros y estados, para dar seguimiento a la agenda general.
+
+\subsection{Operación del barbero}
+
+El perfil del barbero muestra su jornada, disponibilidad y horario
+laboral. En sus citas puede consultar los clientes asignados y registrar
+la asistencia o el resultado de la atención. También dispone de una
+opción de cita rápida para registrar una atención sin reserva previa, de
+acuerdo con los permisos definidos para este rol.
+
+Evidencia de esta sección:
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image19.jpg}
+\caption{Panel del barbero: jornada, disponibilidad, horarios y citas del día.}\label{fig:image19}
+\end{figure}
+
+El panel del barbero presenta su jornada, disponibilidad, horario de
+trabajo y resumen de citas del día.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image20.jpg}
+\caption{Módulo de citas del barbero: listado de atenciones y registro de asistencia.}\label{fig:image20}
+\end{figure}
+
+El listado de citas del barbero muestra fecha, hora, cliente, servicio y
+estado, e incorpora acciones de asistencia para registrar si el cliente
+llegó o no.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image21.jpg}
+\caption{Módulo de clientes asignados al barbero e historial de visitas.}\label{fig:image21}
+\end{figure}
+
+La sección presenta los clientes asignados o atendidos por el barbero y
+permite consultar su historial de visitas.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image2.png}
+\caption{Módulo barbero: registro de asistencia y estado de atención de una cita.}\label{fig:image2}
+\end{figure}
+
+La pantalla permite al barbero registrar el resultado de la atención de
+sus citas, diferenciando la asistencia del cliente y el estado del
+servicio.
+
+\subsection{Operación del cliente: reservas y
+pagos}
+
+El cliente puede explorar los servicios, consultar sus reservas, revisar
+fecha, hora, barbero, precio y estado, y acceder al apartado de pagos.
+El módulo de pagos diferencia valores cancelados y pendientes, muestra
+el medio de pago registrado y permite consultar comprobantes cuando
+están disponibles. Las capturas muestran las pantallas entregadas; la
+confirmación de cada transacción requiere validación de sus registros en
+la base de datos.
+
+Evidencia de esta sección:
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image24.jpg}
+\caption{Catálogo de servicios en el perfil del cliente, con opciones para consultar y reservar.}\label{fig:image24}
+\end{figure}
+
+Desde el perfil del cliente se puede explorar el catálogo y consultar
+detalles de los servicios antes de iniciar una reserva.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image1.png}
+\caption{Módulo cliente: selección de servicio, estilo, barbero y resumen de la reserva.}\label{fig:image1}
+\end{figure}
+
+La evidencia muestra el recorrido de reserva desde la selección del
+servicio y estilo hasta la elección del barbero y el resumen de la
+solicitud. Se documenta como flujo de interfaz; la confirmación
+definitiva depende de las validaciones de disponibilidad.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image22.jpg}
+\caption{Área del cliente: consulta y administración de sus reservas.}\label{fig:image22}
+\end{figure}
+
+El área del cliente resume sus reservas y permite revisar fecha, hora,
+servicio, barbero, precio y estado, además de las acciones habilitadas
+para cada cita.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image23.jpg}
+\caption{Área de pagos del cliente: pagos realizados, pendientes y comprobantes.}\label{fig:image23}
+\end{figure}
+
+El apartado de pagos diferencia importes pagados y pendientes, muestra
+medios de pago y permite consultar comprobantes cuando están
+disponibles.
+
+\subsection{Módulo de
+predicciones}
+
+El módulo de predicciones se encuentra separado del apartado Sitio y
+está orientado al apoyo de decisiones administrativas. La interfaz
+permite seleccionar el tipo de pronóstico, el período y el barbero, y
+presenta una gráfica de resultados. Se identifica el componente SQL
+entregado por Vera. Su validación completa depende de ejecutar el
+procedimiento con el historial requerido y comprobar que los valores
+estimados correspondan a los datos reales.
+
+Evidencia de esta sección:
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{imagenes/image16.jpg}
+\caption{Módulo de predicciones: configuración del pronóstico y visualización de ventas.}\label{fig:image16}
+\end{figure}
+
+La pantalla permite seleccionar el tipo de pronóstico, período y
+barbero, y presenta los resultados en una gráfica. La evidencia
+corresponde a la interfaz de predicciones integrada.
+
+\section{Documentación consolidada del
+proyecto}
+
+\subsection{Misión y objetivos}
+
+Misión: facilitar la administración y atención de una barbería mediante
+una plataforma que conecte clientes, barberos y administradores,
+centralice la información y permita gestionar citas, servicios, pagos y
+operaciones internas.
+
+Objetivo general: desarrollar e integrar un sistema web de gestión para
+barbería, construido con Django y PostgreSQL, que permita administrar
+los procesos de atención y operación mediante interfaces específicas
+para cada rol.
+
+\begin{itemize}
+\item
+  Diseñar una base relacional para clientes, servicios, citas, agenda,
+  pagos, caja e inventario.
+\item
+  Implementar interfaces diferenciadas para cliente, barbero y
+  administrador.
+\item
+  Permitir la consulta de servicios y reserva de citas según
+  disponibilidad.
+\item
+  Gestionar agenda, asistencia y atención de los barberos.
+\item
+  Centralizar operaciones administrativas y consultas de información.
+\item
+  Integrar elementos programables de PostgreSQL y documentar las
+  pruebas.
+\end{itemize}
+
+\subsection{Stakeholders y roles}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{(\linewidth-2\tabcolsep)*\real{0.32}}>{\raggedright\arraybackslash}p{(\linewidth-2\tabcolsep)*\real{0.68}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Actor}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Necesidades / funciones}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Cliente & Explorar servicios, elegir barbero y horario, reservar y
+consultar citas/pagos. \\
+Barbero & Consultar agenda, atender citas, registrar asistencia y
+gestionar citas rápidas según permisos. \\
+Administrador & Gestionar personal, catálogo, horarios, citas, caja,
+inventario, sitio y predicciones. \\
+Equipo de desarrollo & Diseñar, implementar, integrar, probar y
+documentar. \\
+Docente / UTEQ & Evaluar requisitos, arquitectura, base de datos y
+sustentación. \\
+\end{longtable}
+
+\subsection{Alcance}
+
+El primer avance contempla la integración de las áreas principales,
+conexión con PostgreSQL, navegación por roles, flujos de reserva y
+atención, funciones administrativas implementadas e incorporación del
+módulo SQL de predicciones. Figma funciona como prototipo navegable y
+referencia de diseño.
+
+\section{Entorno de desarrollo y
+arquitectura}
+
+La versión vigente se documenta como una aplicación Django. La interfaz
+se organiza mediante plantillas HTML, CSS y JavaScript; la lógica de
+negocio y el acceso a datos se concentran en aplicaciones y servicios
+Python.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.24}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.38}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.38}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Componente}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Tecnología}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Responsabilidad}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Interfaz & Django Templates, HTML, CSS, JavaScript & Pantallas,
+formularios y navegación. \\
+Servidor & Python y Django & Rutas, vistas, sesiones y reglas de
+negocio. \\
+Persistencia & PostgreSQL & Registros, relaciones, restricciones y
+lógica SQL. \\
+Conectividad & Django DB / psycopg & Acceso y ejecución de
+operaciones. \\
+Infraestructura & Supabase & Instancia PostgreSQL administrada. \\
+Prototipado & Figma & Flujos y pantallas de referencia. \\
+\end{longtable}
+
+\subsection{Arquitectura lógica}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.24}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.38}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.38}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Capa}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Elementos}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Flujo}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Presentación & Público, cliente, barbero y administrador & Interacción
+del usuario. \\
+Aplicación & Apps Django, vistas y validaciones & Procesa solicitudes y
+comprueba permisos. \\
+Acceso a datos & Servicios y repositorio & Ejecuta consultas y llamadas
+SQL. \\
+Base de datos & Esquemas public y app & Almacena registros y aplica
+reglas. \\
+\end{longtable}
+
+Flujo: usuario $\rightarrow$ interfaz Django $\rightarrow$ lógica y validaciones $\rightarrow$
+servicio/repositorio $\rightarrow$ PostgreSQL. La respuesta vuelve a la interfaz con
+el resultado o el mensaje correspondiente.
+
+\subsection{Seguridad y
+configuración}
+
+\begin{itemize}
+\item
+  Las credenciales deben permanecer en .env y nunca publicarse en GitHub
+  ni en este informe.
+\item
+  Los permisos deben comprobarse en el servidor, no solamente ocultando
+  botones.
+\item
+  Las consultas deben usar parámetros y evitar concatenar directamente
+  datos ingresados.
+\item
+  Las pruebas deben ejecutarse con datos de demostración y una base de
+  pruebas autorizada.
+\end{itemize}
+
+\section{Diseño de la base de
+datos}
+
+El inventario técnico presentado por el equipo registra 39 tablas, 39
+claves primarias y 65 claves foráneas. Se informa una distribución de 29
+tablas en public y 10 en app.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.24}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.38}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.38}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Módulo}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Tablas}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Ámbito}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Seguridad & 10 & Usuarios, credenciales, roles y acceso. \\
+Catálogo & 10 & Servicios, estilos, productos y relaciones. \\
+Caja y ventas & 9 & Cobros, pagos, ventas y movimientos. \\
+Agenda & 8 & Citas, horarios, disponibilidad y retenciones. \\
+Analítica & 2 & Datos y resultados de análisis. \\
+Total & 39 & Inventario informado para el primer corte. \\
+\end{longtable}
+
+\subsection{Normalización y
+relaciones}
+
+\begin{itemize}
+\item
+  Claves primarias para identificar registros y claves foráneas para
+  mantener relaciones.
+\item
+  Tablas asociativas para relaciones muchos-a-muchos; se documenta
+  producto\_proveedor con clave primaria compuesta.
+\item
+  Catálogos separados y referencias por identificador para reducir
+  duplicación.
+\item
+  Restricciones de integridad para evitar referencias inválidas y
+  conflictos de agenda.
+\item
+  Separación de objetos entre esquemas public y app.
+\end{itemize}
+
+\subsection{Elementos programables}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.24}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.38}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.38}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Elemento}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Cantidad reportada}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Ejemplo / finalidad}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Funciones & 66 & Cálculo de duración y horarios libres. \\
+Procedimientos & 28 & sp\_reservar\_cita aplica reglas de reserva. \\
+Triggers & 24 & trg\_cita\_validar\_antes valida horario y agenda. \\
+Vistas & 18 & Consultas preparadas para lectura. \\
+Cursores & 11 & fn\_cur\_expirar\_retenciones procesa retenciones
+vencidas. \\
+\end{longtable}
+
+Las cantidades son el inventario reportado en la presentación técnica.
+Antes de la entrega definitiva deben contrastarse con un conteo
+reproducible sobre los scripts SQL que se adjunten.
+
+\subsection{Reglas de integridad
+destacadas}
+
+\begin{itemize}
+\item
+  Evitar reservar un horario ocupado.
+\item
+  Comprobar que el barbero atienda dentro de su horario laboral y que su
+  agenda no esté bloqueada.
+\item
+  Controlar la expiración de retenciones y registrar las acciones
+  relacionadas.
+\item
+  Validar relaciones entre citas, clientes, barberos, servicios, pagos e
+  inventario.
+\end{itemize}
+
+\section{Funcionalidades
+implementadas}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.24}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.38}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.38}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Área}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Funcionalidades del avance}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Estado documental}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Pública & Inicio, información de barbería, catálogo y acceso a reserva.
+& Implementado en versión integrada. \\
+Cliente & Explorar servicios, seleccionar barbero, reservar y consultar
+citas/pagos. & Flujos principales revisados. \\
+Barbero & Mi jornada, agenda, asistencia, atención, finalización y cita
+rápida. & Flujo observado en capturas compartidas. \\
+Administrador & Agenda, personal, catálogo, cobros, inventario, sitio y
+predicciones. & Pantallas disponibles; validar operaciones con
+matriz. \\
+Predicciones & Pantalla analítica y llamada a sp\_generar\_prediccion. &
+Script integrado; resultados requieren validación de datos. \\
+\end{longtable}
+
+\subsection{Flujo de reserva}
+
+\begin{enumerate}
+
+\item
+  El cliente selecciona un servicio o estilo del catálogo.
+\item
+  Selecciona un barbero disponible.
+\item
+  Consulta horarios y elige fecha y hora.
+\item
+  El sistema valida disponibilidad y registra la cita en PostgreSQL.
+\item
+  El cliente consulta el estado desde Mis reservas.
+\end{enumerate}
+
+\subsection{Flujo de atención}
+
+\begin{enumerate}
+
+\item
+  El barbero consulta su jornada y citas asignadas.
+\item
+  Registra si el cliente llegó o no se presentó.
+\item
+  Al iniciar la atención, se actualiza el estado de la cita.
+\item
+  Al finalizar, ejecuta el flujo de cierre y cobro autorizado.
+\item
+  El sistema actualiza el estado y conserva el registro.
+\end{enumerate}
+
+\subsection{Administración}
+
+En las capturas compartidas se observaron agenda general, acciones sobre
+citas, formulario de edición de barbero con especialidad y horario
+laboral, y registro de asistencia. La persistencia de las altas y
+ediciones debe respaldarse con consultas SQL y capturas de PostgreSQL.
+
+\section{Integración y pruebas}
+
+La asignación vigente reporta una suite de 36 pasos de integración de
+base de datos/repositorio y 201 pasos de pruebas de la capa web Django
+ejecutados en una base local de pruebas. Se deben conservar los reportes
+originales de ejecución como evidencia.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.24}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.38}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.38}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Comprobación}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Resultado reportado}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Evidencia necesaria}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Integración BD/repositorio & 36 pasos correctos & Reporte original y
+configuración de BD de prueba. \\
+Pruebas web Django & 201 pasos correctos & Salida de suite y detalle de
+casos. \\
+Pruebas visuales & Capturas de cliente, barbero y administrador &
+Capturas anonimizadas. \\
+Persistencia PostgreSQL & Verificación comunicada por el equipo &
+Consulta SQL posterior a crear y editar registros. \\
+Predicciones SQL & Script y llamada desde repositorio identificados &
+Ejecución con historial suficiente y revisión de resultados. \\
+\end{longtable}
+
+\subsection{Casos funcionales
+representativos}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.11}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.42}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.47}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{ID}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Caso}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Resultado esperado}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+PF-01 & Crear reserva con servicio, barbero y horario disponibles. & La
+cita queda guardada y aparece en agenda y Mis reservas. \\
+PF-02 & Intentar reservar horario ocupado. & Se rechaza el cruce y se
+informa el motivo. \\
+PF-03 & Editar barbero desde administración. & Cambios guardados y
+visibles al consultar PostgreSQL. \\
+PF-04 & Registrar llegada del cliente. & La cita cambia al estado de
+atención. \\
+PF-05 & Finalizar atención y cobrar. & La cita queda completada y el
+cobro registrado. \\
+PF-06 & Acceder a función administrativa sin permiso. & El servidor
+deniega la operación. \\
+\end{longtable}
+
+\section{Verificación y evidencias de
+integración}
+
+Las capturas se distribuyen dentro de las secciones técnicas que
+describen cada módulo. Así, cada evidencia aparece junto a la
+explicación de su finalidad, los elementos visibles y su relación con el
+flujo del sistema.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{(\linewidth-2\tabcolsep)*\real{0.32}}>{\raggedright\arraybackslash}p{(\linewidth-2\tabcolsep)*\real{0.68}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{N.°}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Contenido que debe adjuntarse}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Inicio público: identidad visual, servicios y acceso a reserva. \\
+2 & Reserva del cliente: servicio, barbero y horario. \\
+3 & Mis reservas: citas, estados y acciones. \\
+4 & Agenda del administrador: citas por estado y acciones. \\
+5 & Edición de barbero: datos, especialidad, días y horario. \\
+6 & Registro de asistencia: espera, atención y asistencia registrada. \\
+7 & Cierre y cobro: cita completada y confirmación. \\
+8 & PostgreSQL: consulta de registros creados o modificados. \\
+\end{longtable}
+
+Las capturas se incorporan tal como fueron proporcionadas para
+documentar el estado observado del primer avance. No se modificó su
+contenido visual.
+
+\section{Estado de requisitos}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.11}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.41}}>{\raggedright\arraybackslash}p{(\linewidth-4\tabcolsep)*\real{0.48}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Req.}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Descripción}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Estado del primer corte}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+RF-01 & Acceso, registro y perfiles por rol. & Implementado; revisar
+permisos y recuperación. \\
+RF-02 & Catálogo y consulta de servicios. & Implementado en cliente y
+administración. \\
+RF-03 & Reserva y consulta de citas. & Flujo principal implementado;
+probar concurrencia. \\
+RF-04 & Agenda y disponibilidad del barbero. & Implementado; revisar
+bloqueos y cambios de horario. \\
+RF-05 & Asistencia y atención. & Flujo observado y probado
+visualmente. \\
+RF-06 & Gestión administrativa de barberos y citas. & Operaciones
+disponibles; adjuntar evidencia SQL. \\
+RF-07 & Cobros, pagos y caja. & Flujo de cobro mostrado; pasarela
+externa no declarada integrada. \\
+RF-08 & Inventario y productos. & Módulo disponible; ampliar pruebas de
+stock. \\
+RF-09 & Predicciones e indicadores. & Interfaz y procedimiento
+integrados; validar datos y resultados. \\
+\end{longtable}
+
+\section{Observaciones y criterios de
+verificación}
+
+\begin{itemize}
+\item
+  Las pruebas de interfaz no sustituyen la comprobación de persistencia:
+  cada alta o edición debe consultarse en PostgreSQL.
+\item
+  El procedimiento de predicciones requiere al menos 14 días de
+  historial para el escenario señalado en la asignación.
+\item
+  Revisar que la curva de ventas no produzca valores negativos y que los
+  indicadores correspondan al origen de datos.
+\item
+  Las acciones administrativas y de cobro deben validarse en el servidor
+  según el rol.
+\item
+  No incluir archivos .env, contraseñas, tokens, respaldos privados ni
+  datos reales de clientes en el repositorio.
+\end{itemize}
+
+\section{Dificultades técnicas y
+decisiones}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{(\linewidth-2\tabcolsep)*\real{0.32}}>{\raggedright\arraybackslash}p{(\linewidth-2\tabcolsep)*\real{0.68}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Aspecto}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Decisión}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Migración tecnológica & La versión vigente se documenta como Django; no
+mezclarla con la arquitectura anterior Flet. \\
+Diseño visual & Se conserva la paleta \#181A17, \#252822, \#CE996D,
+\#F5F3EE y \#FFFFFF. \\
+Separación por roles & Cliente, barbero y administrador mantienen menús
+y permisos propios. \\
+Agenda & Las reglas de disponibilidad se apoyan en validaciones y
+restricciones SQL. \\
+Predicciones & Se conserva el SQL original de Vera y se integra mediante
+el repositorio. \\
+Configuración & Las credenciales se mantienen en variables de entorno y
+las pruebas se aíslan. \\
+\end{longtable}
+
+\section{Trabajo previsto para el segundo
+corte}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{(\linewidth-2\tabcolsep)*\real{0.32}}>{\raggedright\arraybackslash}p{(\linewidth-2\tabcolsep)*\real{0.68}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Actividad}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Criterio de cierre}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Validación completa de predicciones & Ejecutar SQL con historial
+suficiente, revisar los siete análisis y consistencia. \\
+Pruebas de persistencia y auditoría & Adjuntar consultas SQL para altas,
+ediciones, citas, cobros e inventario. \\
+Pruebas integrales por rol & Ejecutar recorridos completos con cuentas
+de prueba. \\
+Despliegue & Verificar estáticos, HTTPS, variables de entorno, correo y
+almacenamiento. \\
+Compatibilidad y usabilidad & Probar Chrome, Firefox, Edge y distintos
+tamaños de pantalla. \\
+Respaldos & Generar respaldo de prueba y demostrar restauración. \\
+Documentación final & Completar diagrama entidad-relación, diccionario,
+matriz y anexos. \\
+\end{longtable}
+
+\section{Conclusiones}
+
+\begin{enumerate}
+
+\item
+  El primer avance reúne las áreas principales del sistema y las
+  organiza alrededor de cliente, barbero y administrador.
+\item
+  La arquitectura vigente utiliza Django y PostgreSQL, con servicios de
+  acceso a datos y configuración por variables de entorno.
+\item
+  El inventario SQL reportado contiene tablas, relaciones y elementos
+  programables que respaldan reglas de negocio como reservas y horarios.
+\item
+  Las suites registran 36 pasos de integración y 201 pasos web en el
+  entorno de pruebas del equipo; deben adjuntarse los reportes y
+  evidencias de persistencia.
+\item
+  El segundo corte debe cerrar predicciones, pruebas integrales,
+  evidencias SQL, despliegue, respaldo y compatibilidad.
+\end{enumerate}
+
+\clearpage
+\renewcommand{\refname}{Referencias bibliográficas}
+\addcontentsline{toc}{section}{Referencias bibliográficas}
+\begin{thebibliography}{99}
+\sloppy
+\bibitem{r1} Equipo Barbershop. Asignación y alcance por integrante -- Proyecto Barbershop, versión Django, diciembre de 2026.
+\bibitem{r2} Equipo Barbershop. Informe de avance integrado de Barbershop, diciembre de 2026.
+\bibitem{r3} Equipo Barbershop. Guion de sustentación -- Barbershop, diciembre de 2026.
+\bibitem{r4} PostgreSQL Global Development Group. PostgreSQL Documentation. \url{https://www.postgresql.org/docs/}
+\bibitem{r5} Django Software Foundation. Django documentation. \url{https://docs.djangoproject.com/}
+\bibitem{r6} Repositorio: \url{https://github.com/ramaguas-ship-it/Barbershop}
+\bibitem{r7} Aplicación desplegada: \url{https://barbershop-7xf2.onrender.com}
+\bibitem{r8} Prototipo Figma V3: \url{https://www.figma.com/proto/vwWemNL0PNPCLFLvkkjaJ3/Barbershop-V3-%E2%80%93-Prototipo-final.?node-id=1-191&p=f&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=1%3A191}
+\end{thebibliography}
+\end{document}
